@@ -14,7 +14,46 @@ var state = { cat: '전체', queue: [], idx: 0, correct: 0, answered: false, don
 
 /* ---------- 셀 주소 도우미 ---------- */
 function colLetter(c) { var s = ''; c++; while (c > 0) { var m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; }
-function parseRef(ref) { var m = /^\$?([A-Za-z]{1,3})\$?([0-9]+)$/.exec(ref); var col = 0, L = m[1].toUpperCase(); for (var i = 0; i < L.length; i++) col = col * 26 + (L.charCodeAt(i) - 64); return { c: col - 1, r: parseInt(m[2], 10) - 1 }; }
+
+/* ---------- 범위별 엑셀 파일 ----------
+ * 웹은 한 문제씩, 여러 문제는 엑셀로. 범위(논리·통계…)마다 파일이 하나씩 있고
+ * 파일 안의 번호·표·칸 주소가 웹과 똑같다 (_src/xlsx-gen/gen_fx.py 가 이 데이터로 굽는다).
+ * 학생이 한 사람씩 내려받아 각자 쓴다. */
+var FX_FILES = [
+  ['논리(IF)', 'logic', '논리'], ['통계', 'stat', '통계'], ['조건부 집계', 'cond', '조건부집계'],
+  ['찾기·참조', 'lookup', '찾기참조'], ['문자열', 'text', '문자열'], ['수학·반올림', 'math', '수학반올림'],
+  ['배열수식', 'array', '배열수식'], ['날짜', 'date', '날짜'], ['다중 조건(IFS)', 'ifs', '다중조건'],
+  ['데이터베이스', 'db', 'DB함수'],
+];
+/* 같은 유형을 더 풀 곳 — 예제파일 ① 공정 품질검사 */
+var FX_MORE = {};
+function fxFile(cat) {
+  for (var i = 0; i < FX_FILES.length; i++) if (FX_FILES[i][0] === cat) {
+    var n = ('0' + (i + 1)).slice(-2);
+    return { href: 'files/fx/g1-fx-' + n + '-' + FX_FILES[i][1] + '.xlsx',
+             dl: '1급_함수연습_' + n + '_' + FX_FILES[i][2] + '_v1.xlsx', short: FX_FILES[i][2] };
+  }
+  return null;
+}
+function fxNo(p) {   // 엑셀 파일 안의 번호 = 그 범위 안에서 몇 번째 문제인가 (데이터 순서)
+  var same = PROBS.filter(function (x) { return x.cat === p.cat; });
+  return same.indexOf(p) + 1;
+}
+function xlRowHtml(cat) {
+  if (cat === '전체')
+    return '<a class="xldl" href="excel-files.html#fx">📗 범위별 엑셀 10개 보러 가기 <span>여러 문제는 엑셀로 · 한 사람씩 내려받기</span></a>';
+  var f = fxFile(cat); if (!f) return '';
+  var n = PROBS.filter(function (p) { return p.cat === cat; }).length;
+  return '<a class="xldl" href="' + f.href + '" download="' + f.dl + '">⬇ [' + escapeHtml(f.short) + '] 엑셀 받기 <span>' +
+    n + '문제 · 웹과 같은 번호·같은 칸</span></a>';
+}
+function xlBoxHtml(p) {
+  var f = fxFile(p.cat); if (!f) return '';
+  var no = ('0' + fxNo(p)).slice(-2);
+  return '<div class="xlbox">📗 <b>엑셀로도 풀어 보기</b> — <a href="' + f.href + '" download="' + f.dl + '">[' + escapeHtml(f.short) +
+    '] 파일</a>의 <b>' + no + '번 시트</b> (같은 표 · 같은 칸 주소)' +
+    '<br>같은 유형 더 많이 — <a href="excel-files.html#ex">예제파일 ① 공정 품질검사</a>' + '</div>';
+}
 
 /* ---------- 시작 화면 ---------- */
 function categories() {
@@ -35,6 +74,7 @@ function renderStart() {
       box.appendChild(el);
     });
   });
+  ['xlRowC', 'xlRowP'].forEach(function (id) { var el = $(id); if (el) el.innerHTML = xlRowHtml(state.cat); });
 }
 function pickMode(m) {
   state.uiMode = m;
@@ -62,19 +102,29 @@ function quitPractice() { renderStart(); }
 
 function renderProblem() {
   var p = state.queue[state.idx];
+  var total = state.queue.length;
   state.answered = false;
-  $('progLabel').textContent = (state.idx + 1) + ' / ' + state.queue.length;
-  $('pgFill').style.width = (state.idx / state.queue.length * 100) + '%';
-  $('scoreLabel').textContent = state.correct + '점';
+  state.tr = XLShift.range(p.target);          // 채울 칸 — 한 칸이면 r0 === r1
+  state.fillTo = state.tr.r0;                  // 지금 수식이 들어가 있는 마지막 행
+  state.sel = state.tr.r0;                     // 아래에 수식을 보여 줄 칸
+  $('progLabel').textContent = (state.idx + 1) + ' / ' + total;
+  $('pgFill').style.width = (state.idx / total * 100) + '%';
   $('catTag').textContent = p.cat;
   $('pTitle').textContent = p.title;
-  $('pPrompt').innerHTML = p.prompt;
+  $('pPrompt').innerHTML = p.prompt + (isMulti() ?
+    '<div class="fillnote">⬇ <b>' + firstAddr() + '</b> 에 수식을 넣고 <b>채우기 핸들</b>(노란 칸 오른쪽 아래 ■)을 <b>' +
+    lastAddr() + '</b> 까지 끌어내리세요. 사람마다 결과가 다르게 나와야 합니다.</div>' : '');
   $('fb').innerHTML = '';
   renderSheet(p);
-  var fx = $('fx'); fx.value = ''; fx.disabled = false;
+
+  var fx = $('fx');
+  fx.disabled = false;
+  fx.value = '';
+  $('scoreLabel').textContent = state.correct + '점';
   $('toolBtns').innerHTML =
     (state.fixed ? '<button class="btn ghost" onclick="prevProblem()"' + (state.idx === 0 ? ' disabled' : '') + '>← 이전</button>' : '') +
     '<button class="btn green" onclick="checkAnswer()">확인</button>' +
+    (isMulti() ? '<button class="btn sec" id="fillAllBtn" onclick="fillAll()">⬇ 끝까지 채우기</button>' : '') +
     '<button class="btn sec" onclick="showHint()">💡 힌트</button>' +
     '<button class="btn ghost" onclick="showModel()">모범답안</button>' +
     '<button class="btn ghost" onclick="skipProblem()">' + (state.fixed ? '다음 →' : '건너뛰기 →') + '</button>' +
@@ -101,10 +151,15 @@ function escapeHtml(x) {
   return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+function isMulti() { return !!state.tr && state.tr.r1 > state.tr.r0; }
+function addrOf(r) { return state.tr.col + (r + 1); }
+function firstAddr() { return addrOf(state.tr.r0); }
+function lastAddr() { return addrOf(state.tr.r1); }
+function inTarget(r, c) { return !!state.tr && c === state.tr.c && r >= state.tr.r0 && r <= state.tr.r1; }
+
 function renderSheet(p) {
   var g = p.grid;
   var cols = 0; g.forEach(function (row) { cols = Math.max(cols, row.length); });
-  var tgt = parseRef(p.target);
   var html = '<tr><th></th>';
   for (var c = 0; c < cols; c++) html += '<th>' + colLetter(c) + '</th>';
   html += '</tr>';
@@ -112,21 +167,25 @@ function renderSheet(p) {
     html += '<tr><td class="rowh">' + (r + 1) + '</td>';
     for (var c2 = 0; c2 < cols; c2++) {
       var v = g[r][c2];
-      var isT = (r === tgt.r && c2 === tgt.c);
-      var isNum = (typeof v === 'number');
-      var cls = isT ? 'tcell' : (isNum ? 'num' : '');
-      var disp = isT ? '?' : (v === null || v === undefined ? '' : v);
-      html += '<td class="' + cls + '"' + (isT ? ' id="tcell"' : '') + '>' + disp + '</td>';
+      if (inTarget(r, c2)) {
+        html += '<td class="tcell" id="tc' + r + '" onclick="selectCell(' + r + ')"></td>';
+        continue;
+      }
+      var disp = (v === null || v === undefined) ? '' : escapeHtml(v);
+      html += '<td class="' + (typeof v === 'number' ? 'num' : '') + '">' + disp + '</td>';
     }
     html += '</tr>';
   }
   $('sheet').innerHTML = html;
+  var cf = $('cellfx');
+  if (cf) cf.innerHTML = '';
 }
 
 /* ---------- 노란 칸 실시간 결과 ----------
- * 학생이 입력줄에 치는 동안 그 수식을 실제로 계산해 노란 셀에 그대로 보여 준다.
- * (아래 정답만 뜨면 "진짜 작동하는지" 알 수 없다는 피드백 → 엑셀처럼 셀에 값이 뜨게)
- * 괄호·따옴표가 아직 안 닫혔거나 함수 이름을 치는 중이면 오류 대신 '…'으로 조용히 넘어간다. */
+ * 학생이 입력줄에 치는 동안 그 수식을 실제로 계산해 노란 셀에 그대로 보여준다.
+ * 여러 칸짜리 문제는 끌어내린 칸까지 «그 칸으로 옮겨진 수식»으로 각각 계산한다
+ * — 엑셀과 똑같이 $ 없는 주소는 한 줄씩 내려간다.
+ * 괄호·따옴표가 아직 안 닫혔으면 오류 대신 '…'으로 조용히 넘어간다. */
 function looksIncomplete(f) {
   var depth = 0, q = false;
   for (var i = 0; i < f.length; i++) {
@@ -142,38 +201,117 @@ function looksIncomplete(f) {
   if (/[A-Za-z_.]$/.test(f) && !/\$?[A-Za-z]{1,3}\$?[0-9]+$/.test(f)) return true;
   return false;
 }
-function setCell(cls, html) {
-  var td = $('tcell');
+function setCellAt(r, cls, html) {
+  var td = $('tc' + r);
   if (!td) return;
-  td.className = 'tcell' + (cls ? ' ' + cls : '');
+  td.className = 'tcell' + (cls ? ' ' + cls : '') + (r === state.sel && isMulti() && r <= state.fillTo ? ' sel' : '');
   td.innerHTML = html;
 }
-/* 계산이 안 되면 값 대신 '오류'라고 분명히 보여 준다 — 숫자가 왜 안 나오는지 바로 알게 */
-function cellError(msg) {
-  setCell('err', '<div class="cv">⚠ 오류</div>' +
-    (msg ? '<div class="cv2 errcode">' + escapeHtml(msg) + '</div>' : ''));
+function setCell(cls, html) { setCellAt(state.tr.r0, cls, html); }
+function errHtml(msg) {
+  return '<div class="cv">⚠ 오류</div>' + (msg ? '<div class="cv2 errcode">' + escapeHtml(msg) + '</div>' : '');
 }
+/* 계산이 안 되면 값 대신 '오류'라고 분명히 보여 준다 — 숫자가 왜 안 나오는지 바로 알게 */
+function cellError(msg) { setCell('err', errHtml(msg)); }
+function formulaAt(raw, r) { return XLShift.shift(raw, r - state.tr.r0); }
 function updateLive() {
   if (state.answered) return;                 // 채점 뒤에는 결과를 고정해 둔다
   var p = state.queue[state.idx];
-  if (!p || !$('tcell')) return;
+  if (!p || !state.tr) return;
   var raw = ($('fx').value || '').trim();
-  if (!raw) { setCell('', '?'); return; }
-  if (raw.charAt(0) !== '=') { setCell('lit', escapeHtml(raw)); return; }
-  if (raw.length === 1) { setCell('typing', '…'); return; }
-  var r = XLEngine.evaluate(raw, p.grid);
-  if ('error' in r) {
-    if (looksIncomplete(raw)) setCell('typing', '…');
-    else cellError(r.error);
-    return;
+  var r0 = state.tr.r0, r1 = state.tr.r1;
+  if (!raw) { state.fillTo = r0; state.sel = r0; }   // 수식을 지우면 끌어내린 것도 없어진다
+  for (var r = r0; r <= r1; r++) {
+    if (r > state.fillTo) { setCellAt(r, 'empty', ''); continue; }
+    if (!raw) { setCellAt(r, '', '?'); continue; }
+    if (raw.charAt(0) !== '=') { setCellAt(r, 'lit', escapeHtml(raw)); continue; }
+    if (raw.length === 1) { setCellAt(r, 'typing', '…'); continue; }
+    var res = XLEngine.evaluate(formulaAt(raw, r), p.grid);
+    if ('error' in res) {
+      if (looksIncomplete(raw)) setCellAt(r, 'typing', '…');
+      else setCellAt(r, 'err', errHtml(res.error));
+      continue;
+    }
+    setCellAt(r, 'live', escapeHtml(fmt(res.value)));
   }
-  setCell('live', escapeHtml(fmt(r.value)));
+  paintHandle();
+  showCellFx();
 }
-/* 채점 결과를 셀에 남긴다 — 틀리면 내 값 아래에 정답 값도 같이 */
-function paintGraded(myVal, modelVal, ok) {
-  var my = '<div class="cv">' + escapeHtml(fmt(myVal)) + '</div>';
-  if (ok) { setCell('good', my); return; }
-  setCell('bad', my + '<div class="cv2">정답 ' + escapeHtml(fmt(modelVal)) + '</div>');
+
+/* ---------- 채우기 핸들 ----------
+ * 수식이 든 마지막 칸 오른쪽 아래에 작은 네모(■)가 붙는다.
+ * 끌어서 아래 칸에 놓으면 그 칸까지 채워지고, 두 번 누르면 끝까지 채워진다(엑셀과 같다). */
+function paintHandle() {
+  var old = document.querySelector('#sheet .fh');
+  if (old) old.parentNode.removeChild(old);
+  var raw = ($('fx').value || '').trim();
+  if (!isMulti() || state.answered || raw.charAt(0) !== '=' || raw.length < 2) return;
+  var td = $('tc' + state.fillTo);
+  if (!td) return;
+  var h = document.createElement('i');
+  h.className = 'fh';
+  h.title = '끌어내려 채우기 (두 번 누르면 끝까지)';
+  h.addEventListener('pointerdown', startFillDrag);
+  h.addEventListener('click', function (e) { e.stopPropagation(); });
+  h.addEventListener('dblclick', function (e) { e.stopPropagation(); fillAll(); });
+  td.appendChild(h);
+}
+function rowFromPoint(x, y) {
+  var el = document.elementFromPoint(x, y);
+  var tr = el && el.closest ? el.closest('#sheet tr') : null;
+  if (!tr) return null;
+  return tr.rowIndex - 1;                      // 머리글 줄(A B C…) 한 줄을 뺀다
+}
+function previewFill(to) {
+  for (var r = state.tr.r0; r <= state.tr.r1; r++) {
+    var td = $('tc' + r); if (!td) continue;
+    td.classList.toggle('fillprev', r > state.fillTo && r <= to);
+  }
+}
+function startFillDrag(e) {
+  e.preventDefault(); e.stopPropagation();
+  var to = state.fillTo;
+  var h = e.currentTarget;
+  try { h.setPointerCapture(e.pointerId); } catch (x) {}
+  function move(ev) {
+    var r = rowFromPoint(ev.clientX, ev.clientY);
+    if (r === null) return;
+    to = Math.max(state.tr.r0, Math.min(state.tr.r1, r));
+    previewFill(to);
+  }
+  function up() {
+    h.removeEventListener('pointermove', move);
+    h.removeEventListener('pointerup', up);
+    h.removeEventListener('pointercancel', up);
+    previewFill(-1);
+    if (to !== state.fillTo) { state.fillTo = to; state.sel = to; updateLive(); }
+  }
+  h.addEventListener('pointermove', move);
+  h.addEventListener('pointerup', up);
+  h.addEventListener('pointercancel', up);
+}
+function fillAll() {
+  if (state.answered || !isMulti()) return;
+  var raw = ($('fx').value || '').trim();
+  if (raw.charAt(0) !== '=' || raw.length < 2) { flash('먼저 <b>' + firstAddr() + '</b> 에 들어갈 수식을 입력하세요.', 'no'); return; }
+  state.fillTo = state.tr.r1;
+  updateLive();
+}
+/* 칸을 누르면 그 칸에 실제로 들어간 수식을 보여 준다 — $ 가 왜 필요한지 여기서 보인다 */
+function selectCell(r) {
+  if (!isMulti() || r > state.fillTo) return;
+  state.sel = r;
+  for (var i = state.tr.r0; i <= state.tr.r1; i++) { var td = $('tc' + i); if (td) td.classList.toggle('sel', i === r); }
+  showCellFx();
+}
+function showCellFx() {
+  var cf = $('cellfx'); if (!cf) return;
+  var raw = ($('fx').value || '').trim();
+  if (!isMulti() || raw.charAt(0) !== '=' || raw.length < 2) { cf.innerHTML = ''; return; }
+  var r = Math.min(state.sel, state.fillTo);
+  cf.innerHTML = '<span class="cfaddr">' + addrOf(r) + '</span> 칸의 수식 <code>' + escapeHtml(formulaAt(raw, r)) + '</code>' +
+    (state.fillTo < state.tr.r1 ? ' <span class="cfhint">· 채운 칸 ' + firstAddr() + '~' + addrOf(state.fillTo) + '</span>'
+                                : ' <span class="cfhint">· 다른 칸을 누르면 그 칸의 수식이 보여요</span>');
 }
 
 /* ---------- 채점 ---------- */
@@ -190,8 +328,7 @@ function checkAnswer() {
   var raw = $('fx').value.trim();
   if (!raw) { flash('수식을 입력하세요. (예: =IF(...))', 'no'); return; }
   /* 답을 값으로 그냥 적어 버리면(예: =15) 결과값이 같아 정답 처리되던 것을 막는다.
-     함수 연습이 목적이므로 셀 참조(A2, B2:B5)나 함수 호출( SUM( ... )이 하나도 없으면 채점하지 않는다.
-     "다른 수식이어도 결과가 맞으면 정답" 규칙은 그대로 둔다. */
+     함수 연습이 목적이므로 셀 참조(A2, B2:B5)나 함수 호출( SUM( ... )이 하나도 없으면 채점하지 않는다. */
   var body = raw.replace(/^=/, '');
   var hasRef = /\$?[A-Za-z]{1,3}\$?\d+/.test(body);       /* A2, $B$5 같은 셀 주소 */
   var hasFunc = /[A-Za-z]{2,}\s*\(/.test(body);           /* SUM( , IF( 같은 함수 */
@@ -199,27 +336,72 @@ function checkAnswer() {
     flash('값을 그대로 적으면 안 돼요. <b>셀 주소나 함수</b>를 써서 수식으로 만들어 보세요. (예: =SUM(B2:B5))', 'no');
     return;
   }
-  var stu = XLEngine.evaluate(raw, p.grid);
-  var model = XLEngine.evaluate(p.answer, p.grid);
-  if ('error' in stu) {
-    cellError(stu.error);
-    flash('<b>❌ 수식 오류:</b> ' + stu.error + '<br>괄호·따옴표·쉼표를 확인해 보세요. (노란 칸에도 오류가 그대로 나옵니다)', 'no');
+  var r0 = state.tr.r0, r1 = state.tr.r1;
+  var first = XLEngine.evaluate(raw, p.grid);
+  if ('error' in first && (!isMulti() || looksIncomplete(raw))) {
+    cellError(first.error);
+    flash('<b>❌ 수식 오류:</b> ' + first.error + '<br>괄호·따옴표·쉼표를 확인해 보세요. (노란 칸에도 오류가 그대로 나옵니다)', 'no');
     return;
   }
-  var ok = !('error' in model) && valEqual(stu.value, model.value);
+  if (isMulti() && state.fillTo < r1) {
+    flash('<b>✋ 아직 다 안 채웠어요</b> · ' + addrOf(state.fillTo + 1) + '~' + lastAddr() + ' 칸이 비어 있습니다.<br>' +
+      '노란 칸 오른쪽 아래 <b>■ 채우기 핸들</b>을 ' + lastAddr() + ' 까지 끌어내리거나, [⬇ 끝까지 채우기]를 누르세요.', 'no');
+    return;
+  }
+  // 칸마다 — 그 칸으로 옮겨진 내 수식 vs 그 칸으로 옮겨진 모범답안
+  var rows = [], okN = 0;
+  for (var r = r0; r <= r1; r++) {
+    var mine = XLEngine.evaluate(formulaAt(raw, r), p.grid);
+    var model = XLEngine.evaluate(XLShift.shift(p.answer, r - r0), p.grid);
+    var mv = ('error' in model) ? '-' : model.value;
+    var ok = !('error' in mine) && !('error' in model) && valEqual(mine.value, model.value);
+    if (ok) okN++;
+    rows.push({ r: r, ok: ok, mine: mine, mv: mv });
+  }
+  var allOk = okN === rows.length;
   state.answered = true;
   state.done++;
-  var fx = $('fx'); fx.disabled = true;
-  var modelVal = ('error' in model) ? '-' : model.value;
-  paintGraded(stu.value, modelVal, ok);
-  if (ok) {
+  $('fx').disabled = true;
+  rows.forEach(function (x) {
+    var my = ('error' in x.mine) ? errHtml(x.mine.error) : '<div class="cv">' + escapeHtml(fmt(x.mine.value)) + '</div>';
+    setCellAt(x.r, x.ok ? 'good' : 'bad', my + (x.ok ? '' : '<div class="cv2">정답 ' + escapeHtml(fmt(x.mv)) + '</div>'));
+  });
+  paintHandle();
+  var myFirst = ('error' in rows[0].mine) ? '오류' : fmt(rows[0].mine.value);
+  if (allOk) {
     /* 수업용은 앞뒤로 오갈 수 있어 같은 문제를 두 번 맞혀도 점수가 중복되지 않게 한다 */
     if (!state.marked[state.idx]) { state.marked[state.idx] = 1; state.correct++; }
     $('scoreLabel').textContent = state.correct + '점';
-    finish('<b>✅ 정답!</b> 노란 칸에 나온 계산 결과: <b>' + fmt(stu.value) + '</b>', 'ok', p);
-  } else {
-    finish('<b>❌ 오답</b> · 내 결과: <b>' + fmt(stu.value) + '</b> (정답 결과: <b>' + fmt(modelVal) + '</b>)', 'no', p);
+    finish(isMulti() ? '<b>✅ 정답!</b> ' + rows.length + '칸 모두 맞았어요. 사람마다 다른 결과가 제대로 나왔습니다.'
+                     : '<b>✅ 정답!</b> 노란 칸에 나온 계산 결과: <b>' + escapeHtml(myFirst) + '</b>', 'ok', p);
+    return;
   }
+  if (!isMulti()) {
+    finish('<b>❌ 오답</b> · 내 결과: <b>' + escapeHtml(myFirst) + '</b> (정답 결과: <b>' + escapeHtml(fmt(rows[0].mv)) + '</b>)', 'no', p);
+    return;
+  }
+  // 여러 칸 — 어느 칸이 틀렸는지, 그 칸에 실제로 들어간 수식까지 보여 준다
+  var wrong = rows.filter(function (x) { return !x.ok; });
+  var w = wrong[0];
+  var msg = '<b>❌ ' + rows.length + '칸 중 ' + okN + '칸 맞음</b> · 틀린 칸: ' +
+    wrong.map(function (x) { return addrOf(x.r); }).join(', ') +
+    '<div style="margin-top:8px">' + addrOf(w.r) + ' 칸에 실제로 들어간 수식 <span class="ansline">' + escapeHtml(formulaAt(raw, w.r)) + '</span>' +
+    ' → ' + (('error' in w.mine) ? '오류' : '<b>' + escapeHtml(fmt(w.mine.value)) + '</b>') +
+    ' (정답 <b>' + escapeHtml(fmt(w.mv)) + '</b>)</div>';
+  var tip = fillTip(raw, p.answer, rows);
+  if (tip) msg += '<div style="margin-top:6px">💡 ' + tip + '</div>';
+  state.sel = w.r; showCellFx();
+  finish(msg, 'no', p);
+}
+/* 틀린 까닭 짐작 — 가장 흔한 두 가지 */
+function fillTip(raw, answer, rows) {
+  if (rows[0].ok && answer.indexOf('$') >= 0 && raw.indexOf('$') < 0)
+    return '첫 칸은 맞았는데 아래 칸이 틀렸다면 — <b>끌어내리면서 범위(또는 기준 칸)도 같이 내려간 것</b>입니다. ' +
+           '움직이면 안 되는 주소에 <b>F4</b> 로 <b>$</b> 를 붙이세요.';
+  if (/>=|<=/.test(answer) && !/>=|<=/.test(raw) && /[<>]/.test(raw))
+    return '딱 기준값인 사람(경계)이 틀렸다면 <b>&gt;</b>(초과)와 <b>&gt;=</b>(이상)을 확인하세요.';
+  if (!rows[0].ok) return '첫 칸부터 틀렸어요. 문제의 조건을 다시 읽어 보세요.';
+  return '맞은 칸과 틀린 칸의 자료를 비교해 보세요 — 어떤 경우를 놓쳤는지 보입니다.';
 }
 /* 셀에 보여 줄 값 — 엑셀처럼 깔끔한 숫자로 만든다.
    자바스크립트 계산은 0.1*0.2 가 0.020000000000000004 처럼 나오는데,
@@ -245,6 +427,7 @@ function finish(msg, cls, p) {
   $('fb').innerHTML = '<div class="feedback ' + cls + '">' + msg +
     '<div style="margin-top:8px">모범답안 <span class="ansline">' + p.answer + '</span></div>' +
     (p.hint ? '<div style="margin-top:6px;color:var(--tx2)">💡 ' + p.hint + '</div>' : '') +
+    xlBoxHtml(p) +
     '<div class="row" style="margin-top:12px"><button class="btn" onclick="nextProblem()">' +
     (last ? '결과 보기 →' : '다음 문제 →') + '</button></div></div>';
 }
@@ -266,9 +449,11 @@ function showModel() {
   var m = XLEngine.evaluate(p.answer, p.grid);
   var mv = ('error' in m) ? '-' : fmt(m.value);
   $('fb').innerHTML = '<div class="feedback ok">모범답안 <span class="ansline">' + p.answer + '</span>' +
-    '<div style="margin-top:6px">이 수식을 넣으면 노란 칸에 <b>' + escapeHtml(mv) + '</b> 이(가) 나옵니다.</div>' +
+    '<div style="margin-top:6px">이 수식을 ' + (isMulti() ? '<b>' + firstAddr() + '</b> 에 넣으면' : '넣으면 노란 칸에') + ' <b>' + escapeHtml(mv) + '</b> 이(가) 나옵니다.' +
+    (isMulti() ? ' 그다음 ' + lastAddr() + ' 까지 끌어내립니다.' : '') + '</div>' +
     (p.hint ? '<div style="margin-top:6px;color:var(--tx2)">💡 ' + p.hint + '</div>' : '') +
-    '<div style="margin-top:6px;color:var(--tx2);font-size:13px">입력줄에 직접 따라 쳐 보고 [확인]을 눌러 보세요.</div></div>';
+    '<div style="margin-top:6px;color:var(--tx2);font-size:13px">입력줄에 직접 따라 쳐 보고' +
+    (isMulti() ? ' 끝까지 끌어내린 뒤' : '') + ' [확인]을 눌러 보세요.</div>' + xlBoxHtml(p) + '</div>';
 }
 
 /* ---------- 결과 ---------- */

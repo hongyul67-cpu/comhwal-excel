@@ -26,3 +26,10 @@ https://hongyul67-cpu.github.io/comhwal-excel/?rc=<AppsScript exec URL>&cls=1,2,
 
 ## 실행
 `index.html`을 열면 됩니다.
+
+
+## 웹은 한 문제씩, 여러 문제는 엑셀로 (2026-09-28)
+- **여러 명 표 + 채우기 핸들** — `data/fill.js` 가 한 사람짜리 40문제를 여러 명으로 늘리고 `$` 가 꼭 필요한 문제 4개를 더했다
+  (91문제 중 49개가 여러 칸). 첫 칸에 수식 → ■ 끌어내리기(두 번 누르면 끝까지). `refshift.js` 는 2급 저장소와 같은 파일.
+- **범위별 엑셀 10개** `files/fx/` — 웹과 같은 번호·표·칸 주소. **실전 모의고사 3회** `files/mock/` (45분, 기본·계산·분석·기타 4작업).
+- 엑셀 파일은 이 저장소가 아니라 `comhwal2-excel/_src/xlsx-gen/` 스크립트로 굽는다 (README 참고).
