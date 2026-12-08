@@ -614,7 +614,7 @@ var FIGS = (function () {
       s += t(20, 210, '달성률이 바닥에 붙는다', { size: 13, b: 1, c: C.red }) + t(260, 210, '두 계열이 다 보인다', { size: 13, b: 1, c: C.green, ans: true });
       s += box(20, 228, 12, 12, { fill: C.blueL, c: C.blue, w: 1, r: 0 }) + t(38, 234, '매출(억 원) — 묶은 세로 막대형', { size: 13 });
       s += line(20, 256, 32, 256, { c: C.orange, w: 2.4 }) + F.circle(26, 256, 4, { fill: C.orange, c: C.orange }) + t(38, 256, '달성률(95% · 110% · 80%) — 표식이 있는 꺾은선형', { size: 13 });
-      return F.svg(480, 274, s);
+      return F.svg(494, 274, s);   /* 오른쪽 보조 축 「120%」 글자가 잘려 폭을 넓힘 (12-08 검수) */
     } },
 
   form: { cards: ['프로시저 ① — 폼이 열릴 때'], slide: 'q',
