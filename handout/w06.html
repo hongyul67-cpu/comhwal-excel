@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6주 유인물 · 코드 조회 통합문서 · 컴퓨터활용능력 1급</title>
+<link rel="stylesheet" href="https://hongyul67-cpu.github.io/links/handout.css">
+<style>.hd-page .hd-ref{font-size:10.5pt}.hd-lines i{border-color:#677682;height:8.7mm}.hd-page .hd-foot{border:0;margin-top:2mm}.hd-page .hd-ref td,.hd-page .hd-ref th{height:8.8mm}.hd-page .hd-q{margin-bottom:1.1mm}.hd-page .hd-link,.hd-page .hd-foot{font-size:10.5pt}.hd-page th,.hd-page td{overflow-wrap:anywhere}@media screen and (max-width:820px){.hd-page .hd-ref,.hd-page .hd-link,.hd-page .hd-foot{font-size:15px}}</style>
+</head><body class="hd">
+<nav class="hd-bar" aria-label="유인물 이동"><a href="../prod-tally.html?w=6#slides">6주 수업 슬라이드</a><a href="https://hongyul67-cpu.github.io/links-master/semester/computer-skills-1.html#w6">17주 작업표</a><a href="../index.html">과목 홈</a><button type="button" onclick="print()">A4 인쇄</button></nav>
+<article class="hd-page">
+<header class="hd-head"><p class="hd-course">컴퓨터활용능력 1급 · 6주(11~12차시) · 모듈 2 생산 자료 함수 집계</p><h1>코드 조회 통합문서</h1><p class="hd-who">반<span></span>번호<span></span>이름<span class="name"></span></p></header>
+<p class="hd-link"><b>오늘 볼 것</b> 슬라이드 2장 「코드로 기준표를 찾는다」 · 전자칠판 12장<br><b>이어 받기</b> 5주 T01의 전표단가와 품목 기준표에서 찾은 단가를 비교해 보세요.</p>
+<section class="hd-ref"><p class="hd-cap">자료 6 · 기준표 A4:C7을 사용합니다. 오른쪽 두 열은 생산일보의 표본으로, 두 표의 순서가 다릅니다.</p><table><thead><tr><th>기준표 행</th><th>A 코드</th><th>B 품명</th><th>C 단가(원)</th><th>생산일보 전표 · E 코드</th><th>H 단가(원)</th></tr></thead><tbody><tr><th>4</th><td>P-10</td><td>브래킷</td><td>500</td><td>T01 · P-10</td><td>500</td></tr><tr><th>5</th><td>P-20</td><td>축 커버</td><td>1,200</td><td>T03 · P-30</td><td>800</td></tr><tr><th>6</th><td>P-30</td><td>받침</td><td>800</td><td>T09 · P-10</td><td>550</td></tr><tr><th>7</th><td>P-40</td><td>클립</td><td>빈칸</td><td>T02 · P-20</td><td>1,200</td></tr></tbody></table></section>
+<section class="hd-q"><h2><span class="hd-n">1</span>VLOOKUP으로 코드를 찾으려면 찾을 코드가 범위의 (　　　) 열에 있어야 합니다. <em class="hd-kind">빈칸</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">2</span>P-20과 P-30을 기준단가 800원·1,200원에 연결하세요. <em class="hd-kind">짝짓기</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">3</span>전표단가가 기준표와 다른 전표 하나에 ○ 하세요. <em class="hd-kind">표시</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q hd-ex"><h2><span class="hd-n">4</span>별도 표 F2:H5에서 B2와 같은 코드를 찾아 품명을 가져오려면? <em class="hd-kind">풀이 예제</em></h2><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>F 코드, G 품명, H 단가</th><td>범위 두 번째 열을 정확히 조회</td><td>=VLOOKUP(B2,$F$2:$H$5,2,FALSE)</td></tr></tbody></table></section>
+<section class="hd-q"><h2><span class="hd-n">5</span>기준표에서 단가가 몇 번째 열인지 쓰고, A4:C7을 절대 주소로 바꾸세요. <em class="hd-kind">따라 풀기</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">6</span>생산일보 E4를 P-20으로 바꿨을 때와 P-10으로 되돌렸을 때의 조회값을 쓰세요. <em class="hd-kind">따라 풀기</em></h2><div class="hd-lines"><i></i><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">7</span>J4의 정확히 일치하는 조회 수식, 코드 변경 전후 값, 단가가 다른 전표와 차이를 쓰세요. <em class="hd-kind">혼자 풀기</em></h2><div class="hd-lines"><i></i><i></i><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">8</span>기준표에서 비어 있는 단가 한 칸의 주소를 쓰세요. <em class="hd-kind">마지막 확인</em></h2><div class="hd-lines"><i></i></div></section>
+<footer class="hd-foot"><p><b>유인물 7번 → 파일 과제</b> 2번 6주 · 코드 조회<br>유인물을 모아 두세요. 다음 주 활동 · 양품 수량·검산 셀</p></footer></article>
+</body></html>
