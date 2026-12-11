@@ -19,19 +19,124 @@
  #worksheet .model .wide{overflow:visible}
  #worksheet .model .tables{grid-template-columns:1fr 1fr}
 }
+</style><style>
+@media screen{
+.weekbox{margin:1.2rem 0 .5rem;padding:clamp(12px,2vw,22px);border-left:4px solid #236b71;border-radius:6px;background:#fff;color:#173443;overflow-wrap:anywhere;min-width:0}
+.weekbox h4{font-size:1.09em;margin:0 0 .65rem}
+.weekbox .lab-actions{display:flex;gap:.5rem;flex-wrap:wrap;padding:.55rem 0}
+.weekbox .lab-actions a,.answer-route a,.quick a{display:inline-flex;align-items:center;min-height:44px;border:1px solid #9fbec7;padding:.44rem .7rem;background:#f6fafb;color:#134b66;border-radius:9px;text-underline-offset:3px;line-height:1.35}
+.weekbox table{font-size:1rem;min-width:0;width:100%;border-collapse:collapse}
+.weekbox td,.weekbox th{min-width:0;white-space:normal;word-break:normal;overflow-wrap:anywhere;border:1px solid #91a8b2;padding:6px}
+.weekbox th{background:#e9f1f4}
+.weekbox .reference{overflow-x:auto;margin-bottom:1rem}
+.weekbox summary{cursor:pointer;padding:.65rem 0;font-weight:700}
+.weekbox details{border-top:1px solid #bacbd1}
+.weekbox .question{background:#fff6da;padding:12px;border-radius:6px}
+.answer-route{margin:1.2rem 0 .2rem}
+.quick:target,.answer-route:target{background:#f5fbfb;outline:2px solid #35716f;outline-offset:2px}
+.quick,.answer-route,#slides{scroll-margin-top:90px}
+.quick small{font-size:.94rem}
+@media(max-width:700px){.weekbox .reference table{min-width:440px}.weekbox{margin:.8rem -4px;padding:12px}.weekbox .reference{padding-bottom:5px}.weekbox table{font-size:15px}}
+}
 </style></head>
 <body><main><header><a href="index.html">컴활 1급 엑셀 홈</a><p>컴활 1급 · 집중 수업 3~5차시 · 학기 편성 5~10주</p><h1>생산 자료를 함수로 집계하기</h1><p>생산일보 12건에 수식을 넣어 금액, 양품, 판정, 조건별 합계를 구합니다. 값을 직접 쳐 넣지 않고 수식으로 이어, 입력값 하나를 바꾸면 결과가 따라 바뀌는 파일을 완성하세요.</p><p class="screen">이 사이트의 함수 연습(논리·통계·조건부집계·찾기참조)을 먼저 풀면 도움이 됩니다. 생산 자료는 수업용 가상 자료입니다.</p><nav aria-label="수업 자료"><a href="#slides">설명 슬라이드</a><a href="#practice">주차별 연습</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav></header>
-<section id="slides"><h2>설명 슬라이드</h2><article class="slide"><small>5주 · 1차시</small><h3>열 이름과 단위를 읽고 한 줄부터 계산한다</h3><p>수식을 넣기 전에 <b>어느 열이 개수이고 어느 열이 원</b>인지 확인합니다. 첫 행을 손으로 계산한 뒤 수식을 넣어 같은지 보고 아래로 채웁니다. 마지막 행의 수식이 자기 행을 가리키는지도 확인합니다.</p><p>시범: 도장 일보 5행에 면적 12 m²(C), 단가 300원(D)이 있으면 손 계산은 3,600원, 수식은 =C5*D5입니다.</p><p><b>첫 행만 맞고 다른 행이 틀리는 경우는 언제일까요?</b></p></article>
-<article class="slide" hidden><small>6주 · 1차시</small><h3>코드로 기준표를 찾는다</h3><p><b>VLOOKUP(찾을 값, 표, 열 번호, FALSE)</b>은 표의 <b>첫 열</b>에서 정확히 같은 코드를 찾아 같은 줄의 값을 가져옵니다. 복사해도 표가 움직이지 않게 $로 고정합니다. 코드를 바꾸면 결과도 바뀌어야 합니다.</p><p>시범: 공구표 $G$4:$I$9에서 B4의 공구번호로 셋째 열 길이를 찾으려면 =VLOOKUP(B4,$G$4:$I$9,3,FALSE)입니다.</p><p><b>네 번째 값을 FALSE가 아니라 TRUE로 두면 어떤 위험이 있을까요?</b></p></article>
-<article class="slide" hidden><small>7주 · 1차시</small><h3>전체는 부분의 합과 맞아야 한다</h3><p>양품 수량은 <b>검사 수량 − 불량 수량</b>입니다. 나누어 구한 합계는 서로 더해 전체와 같은지 검산합니다. 손으로 두 행쯤 다시 계산해 보면 열을 잘못 고른 실수를 찾을 수 있습니다.</p><p>시범: 1호기 합계 210, 2호기 합계 190이면 전체 SUM은 400이어야 합니다. 390이 나오면 빠진 행을 찾습니다.</p><p><b>부분의 합과 전체가 같은데도 틀릴 수 있을까요?</b></p></article>
-<article class="slide" hidden><small>8주 · 1차시</small><h3>경계에 있는 값으로 판정을 시험한다</h3><p>「5개 이하」와 「5개 미만」은 <b>5개일 때</b> 결과가 다릅니다. 판정 수식을 만든 뒤에는 기준보다 작은 값, 같은 값, 큰 값 세 가지를 넣어 봅니다. 기준은 수식 속에 쓰지 않고 칸을 참조합니다.</p><p>시범: 온도 80℃ 이상이면 경고: =IF(C4>=$F$1,"경고","정상"). 79, 80, 81을 넣어 정상·경고·경고를 확인합니다.</p><p><b>기준 숫자를 수식 안에 직접 쓰면 나중에 무엇이 불편할까요?</b></p></article>
-<article class="slide" hidden><small>9주 · 1차시</small><h3>조건 두 개를 모두 만족하는 행만 더한다</h3><p><b>SUMIFS(더할 범위, 조건 범위1, 조건1, 조건 범위2, 조건2)</b>는 두 조건이 모두 맞는 행만 더합니다. 범위의 <b>시작 행과 끝 행이 모두 같아야</b> 합니다. 결과가 맞는지는 포함된 행을 직접 표시해 봅니다.</p><p>시범: 「2월 10일, 프레스」 조건에서 해당하는 세 행의 15, 20, 10을 표시하면 합계는 45입니다.</p><p><b>조건에 맞는 행이 하나도 없으면 결과는 무엇일까요?</b></p></article>
-<article class="slide" hidden><small>10주 · 1차시</small><h3>오류가 없어도 총액은 틀릴 수 있다</h3><p>기준표의 단가가 <b>빈칸이면 찾은 결과가 0</b>이 되어 금액도 0원이 됩니다. 오류 표시가 없으니 0인 행을 찾아 원인을 따라갑니다. 고칠 때는 결과 칸이 아니라 <b>원자료</b>를 고치고, 다시 열어 갱신됐는지 봅니다.</p><p>시범: 재료비 합계가 예상보다 적어 0원인 행을 찾았더니 기준표의 「고무판」 단가가 비어 있었습니다.</p><p><b>0원인 칸에 금액을 직접 써 넣으면 왜 안 될까요?</b></p></article><div class="controls"><button id="prev" type="button">이전 장</button><output id="position" aria-live="polite"></output><button id="next" type="button">다음 장</button></div></section>
-<section id="practice"><h2>주차별 연습</h2><p>학습지와 다른 예로 한 문항씩 풀어 보세요. 한 번 고르면 풀이가 나옵니다.</p><div class="practice-grid"><div class="quick" data-correct="0" data-explanation="세 번째 인수는 표에서 몇 번째 열을 가져올지 정합니다."><small>6주 · 찾기</small><p><b>=VLOOKUP(E4,$A$4:$C$9,2,FALSE)가 가져오는 값은?</b></p><button type="button">표의 둘째 열 값</button><button type="button">표의 둘째 행 값</button><p role="status"></p></div>
-<div class="quick" data-correct="1" data-explanation="「미만」은 3을 포함하지 않습니다."><small>8주 · 경계</small><p><b>불량 3개 미만이면 합격이다. 불량이 3개인 제품은?</b></p><button type="button">합격</button><button type="button">합격이 아니다</button><p role="status"></p></div>
-<div class="quick" data-correct="1" data-explanation="SUMIFS는 더할 범위를 먼저 쓰고 조건 범위와 조건을 짝지어 씁니다."><small>9주 · 조건부 합계</small><p><b>SUMIFS에서 맨 앞에 쓰는 것은?</b></p><button type="button">조건 범위</button><button type="button">더할 범위</button><p role="status"></p></div>
-<div class="quick" data-correct="0" data-explanation="두 조건 가운데 하나라도 맞지 않으면 빠집니다."><small>9주 · 두 조건</small><p><b>「야간」과 「2호기」를 모두 만족해야 한다. 야간 1호기 행은?</b></p><button type="button">더하지 않는다</button><button type="button">더한다</button><p role="status"></p></div>
-<div class="quick" data-correct="0" data-explanation="수량이 있는데 금액이 0이면 단가가 0이거나 비었는지 확인합니다."><small>10주 · 원인 찾기</small><p><b>금액이 0원인 행이 하나 있고 수량은 25개이다. 먼저 볼 곳은?</b></p><button type="button">기준표의 단가</button><button type="button">글자 색</button><p role="status"></p></div></div></section>
+<section id="slides"><h2>설명 슬라이드</h2><article class="slide"><small>5주 · 1차시</small><h3>열 이름과 단위를 읽고 한 줄부터 계산한다</h3><p>수식을 넣기 전에 <b>어느 열이 개수이고 어느 열이 원</b>인지 확인합니다. 첫 행을 손으로 계산한 뒤 수식을 넣어 같은지 보고 아래로 채웁니다. 마지막 행의 수식이 자기 행을 가리키는지도 확인합니다.</p><p>시범: 도장 일보 5행에 면적 12 m²(C), 단가 300원(D)이 있으면 손 계산은 3,600원, 수식은 =C5*D5입니다.</p><p><b>첫 행만 맞고 다른 행이 틀리는 경우는 언제일까요?</b></p>
+<aside class="weekbox">
+<h4>5주 활동 · 행별 금액 수식 파일</h4>
+<p>수식이 들어갈 칸을 먼저 선택합니다. T01에서 금액을 구하고 I15까지 채운 뒤 T12의 주소를 수식 입력줄에서 다시 읽으세요.</p>
+<div class="lab-actions"><a href="handout/w05.html">5주 유인물</a><a href="handout/m2-plus.html">쉬운 단계와 심화</a><a href="#quick-5">5주 확인 연습</a></div>
+<p><a href="index.html?board=1">기존 전자칠판</a> · 수업 슬라이드 열기 → Ⅰ. 기본작업 → 「외부 데이터 가져오기」</p>
+<div class="reference"><p class="hd-cap">자료 5 · 컴활 본 과제 생산일보 · F 검사수량(개), H 전표단가(원/개), I 전표금액(원)</p><table><thead><tr><th>행</th><th>A 전표</th><th>F 검사수량</th><th>G 불량수량</th><th>H 전표단가</th></tr></thead><tbody><tr><th>4</th><td>T01</td><td>120</td><td>3</td><td>500</td></tr><tr><th>5</th><td>T02</td><td>80</td><td>5</td><td>1,200</td></tr><tr><th>9</th><td>T06</td><td>90</td><td>4</td><td>1,200</td></tr><tr><th>15</th><td>T12</td><td>50</td><td>2</td><td>800</td></tr></tbody></table></div>
+<h4>4번 시범 · 검사수량 25개, 단가 400원인 별도 전표의 금액은 얼마인가요?</h4>
+<div class="reference"><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>25개, 400원/개</th><td>검사수량과 단가를 곱함</td><td>10,000원</td></tr></tbody></table></div>
+<p class="question"><b>짝과 확인</b>　같은 수량이라도 품목마다 단가가 다르면 어느 열을 함께 옮겨야 할까요?</p>
+<details><summary>ITQ와 함께 쓰는 P2 포장일보 연습 · 시작 파일과 완성 예시</summary>
+<p>P2 연습은 단가 G6:G7에 300을 먼저 넣어 H열에서 검사수량과 곱하세요. 본 과제는 F열과 H열을 곱합니다.</p><p>이틀 생산량·불량은 ITQ 포장일보와 같습니다. 단가와 검사 한도는 이 연습에서만 씁니다. 본 과제는 아래의 전표 T01~T12 파일로 하세요.</p>
+<div class="lab-actions"><a href="files/P2-week-start_v1.xlsx" download>연습 시작 파일</a><a href="files/P2-week-finish_v1.xlsx" download>연습 완성 예시</a></div></details>
+<p><b>본 과제</b>　유인물 7번에 근거를 적고 아래의 과제 칸으로 옮기세요. 유인물을 모아 두세요.</p>
+<div class="lab-actions"><a href="files/prod-tally.xlsx" download>전표 T01~T12 원자료</a><a href="#response-5">과제 1번 5주 · 행별 금액 수식</a></div>
+</aside></article>
+<article class="slide" hidden><small>6주 · 1차시</small><h3>코드로 기준표를 찾는다</h3><p><b>VLOOKUP(찾을 값, 표, 열 번호, FALSE)</b>은 표의 <b>첫 열</b>에서 정확히 같은 코드를 찾아 같은 줄의 값을 가져옵니다. 복사해도 표가 움직이지 않게 $로 고정합니다. 코드를 바꾸면 결과도 바뀌어야 합니다.</p><p>시범: 공구표 $G$4:$I$9에서 B4의 공구번호로 셋째 열 길이를 찾으려면 =VLOOKUP(B4,$G$4:$I$9,3,FALSE)입니다.</p><p><b>네 번째 값을 FALSE가 아니라 TRUE로 두면 어떤 위험이 있을까요?</b></p>
+<aside class="weekbox">
+<h4>6주 활동 · 코드 조회 통합문서</h4>
+<p>기준표에서 코드가 있는 첫 열과 단가가 있는 세 번째 열을 짚습니다. 표 범위를 고정하고 J열에 채운 뒤 E4 하나만 바꿔 봅니다. 다시 P-10으로 되돌리세요.</p>
+<div class="lab-actions"><a href="handout/w06.html">6주 유인물</a><a href="handout/m2-plus.html">쉬운 단계와 심화</a><a href="#quick-6">6주 확인 연습</a></div>
+<p><a href="index.html?board=1">기존 전자칠판</a> · 수업 슬라이드 열기 → Ⅲ. 계산작업 · 함수 → 「표에서 찾아오기 — VLOOKUP · INDEX · MATCH」</p>
+<div class="reference"><p class="hd-cap">자료 6 · 기준표 A4:C7을 사용합니다. 오른쪽 두 열은 생산일보의 표본으로, 두 표의 순서가 다릅니다.</p><table><thead><tr><th>기준표 행</th><th>A 코드</th><th>B 품명</th><th>C 단가(원)</th><th>생산일보 전표 · E 코드</th><th>H 단가(원)</th></tr></thead><tbody><tr><th>4</th><td>P-10</td><td>브래킷</td><td>500</td><td>T01 · P-10</td><td>500</td></tr><tr><th>5</th><td>P-20</td><td>축 커버</td><td>1,200</td><td>T03 · P-30</td><td>800</td></tr><tr><th>6</th><td>P-30</td><td>받침</td><td>800</td><td>T09 · P-10</td><td>550</td></tr><tr><th>7</th><td>P-40</td><td>클립</td><td>빈칸</td><td>T02 · P-20</td><td>1,200</td></tr></tbody></table></div>
+<h4>4번 시범 · 별도 표 F2:H5에서 B2와 같은 코드를 찾아 품명을 가져오려면?</h4>
+<div class="reference"><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>F 코드, G 품명, H 단가</th><td>범위 두 번째 열을 정확히 조회</td><td>=VLOOKUP(B2,$F$2:$H$5,2,FALSE)</td></tr></tbody></table></div>
+<p class="question"><b>짝과 확인</b>　조회 결과가 0원이라면 무료인지 단가가 빠졌는지 어디서 확인하나요?</p>
+<details><summary>ITQ와 함께 쓰는 P2 포장일보 연습 · 시작 파일과 완성 예시</summary>
+<p>P2의 G6은 D6을 B10:C11에서 정확히 찾아 두 번째 열을 읽도록 합니다. G7까지 채우세요.</p><p>이틀 생산량·불량은 ITQ 포장일보와 같습니다. 단가와 검사 한도는 이 연습에서만 씁니다. 본 과제는 아래의 전표 T01~T12 파일로 하세요.</p>
+<div class="lab-actions"><a href="files/P2-week-start_v1.xlsx" download>연습 시작 파일</a><a href="files/P2-week-finish_v1.xlsx" download>연습 완성 예시</a></div></details>
+<p><b>본 과제</b>　유인물 7번에 근거를 적고 아래의 과제 칸으로 옮기세요. 유인물을 모아 두세요.</p>
+<div class="lab-actions"><a href="files/prod-tally.xlsx" download>전표 T01~T12 원자료</a><a href="#response-6">과제 2번 6주 · 코드 조회</a></div>
+</aside></article>
+<article class="slide" hidden><small>7주 · 1차시</small><h3>전체는 부분의 합과 맞아야 한다</h3><p>양품 수량은 <b>검사 수량 − 불량 수량</b>입니다. 나누어 구한 합계는 서로 더해 전체와 같은지 검산합니다. 손으로 두 행쯤 다시 계산해 보면 열을 잘못 고른 실수를 찾을 수 있습니다.</p><p>시범: 1호기 합계 210, 2호기 합계 190이면 전체 SUM은 400이어야 합니다. 390이 나오면 빠진 행을 찾습니다.</p><p><b>부분의 합과 전체가 같은데도 틀릴 수 있을까요?</b></p>
+<aside class="weekbox">
+<h4>7주 활동 · 양품 수량·검산 셀</h4>
+<p>검사수량과 불량수량을 손가락으로 짚어 K열을 완성합니다. C열의 주간과 야간을 따로 더해 두 합을 전체와 비교하세요.</p>
+<div class="lab-actions"><a href="handout/w07.html">7주 유인물</a><a href="handout/m2-plus.html">쉬운 단계와 심화</a><a href="#quick-7">7주 확인 연습</a></div>
+<p><a href="index.html?board=1">기존 전자칠판</a> · 수업 슬라이드 열기 → Ⅲ. 계산작업 · 함수 → 「조건이 붙은 집계 — COUNTIF · SUMIF」</p>
+<div class="reference"><p class="hd-cap">자료 7 · 전표별 검사수량/불량수량(개) · 주간과 야간은 C열, 검사 F열, 불량 G열, 양품 K열입니다.</p><table><thead><tr><th>교대</th><th>전표별 검사/불량</th><th>추가 전표별 검사/불량</th></tr></thead><tbody><tr><th>주간</th><td>T01 120/3, T02 80/5</td><td>T04 100/2, T05 50/1</td></tr><tr><th>주간</th><td>T08 40/0, T09 110/5</td><td>T12 50/2</td></tr><tr><th>야간</th><td>T03 60/6, T06 90/4</td><td>T07 70/7</td></tr><tr><th>야간</th><td>T10 60/3</td><td>T11 130/8</td></tr></tbody></table></div>
+<h4>4번 시범 · 별도 주간 두 전표의 검사/불량이 32/2와 48/3일 때 양품 합계는?</h4>
+<div class="reference"><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>32−2, 48−3</th><td>양품 30과 45를 더함</td><td>75개</td></tr></tbody></table></div>
+<p class="question"><b>짝과 확인</b>　한 교대의 철자가 틀리면 교대별 합과 전체 합 가운데 어디에 차이가 생기나요?</p>
+<details><summary>ITQ와 함께 쓰는 P2 포장일보 연습 · 시작 파일과 완성 예시</summary>
+<p>P2의 I6:I7에 양품을 계산하고 C14에 합계, C15에 9일에서 8일을 뺀 차이를 구하세요.</p><p>이틀 생산량·불량은 ITQ 포장일보와 같습니다. 단가와 검사 한도는 이 연습에서만 씁니다. 본 과제는 아래의 전표 T01~T12 파일로 하세요.</p>
+<div class="lab-actions"><a href="files/P2-week-start_v1.xlsx" download>연습 시작 파일</a><a href="files/P2-week-finish_v1.xlsx" download>연습 완성 예시</a></div></details>
+<p><b>본 과제</b>　유인물 7번에 근거를 적고 아래의 과제 칸으로 옮기세요. 유인물을 모아 두세요.</p>
+<div class="lab-actions"><a href="files/prod-tally.xlsx" download>전표 T01~T12 원자료</a><a href="#response-7">과제 3번 7주 · 양품 수량·검산</a></div>
+</aside></article>
+<article class="slide" hidden><small>8주 · 1차시</small><h3>경계에 있는 값으로 판정을 시험한다</h3><p>「5개 이하」와 「5개 미만」은 <b>5개일 때</b> 결과가 다릅니다. 판정 수식을 만든 뒤에는 기준보다 작은 값, 같은 값, 큰 값 세 가지를 넣어 봅니다. 기준은 수식 속에 쓰지 않고 칸을 참조합니다.</p><p>시범: 온도 80℃ 이상이면 경고: =IF(C4>=$F$1,"경고","정상"). 79, 80, 81을 넣어 정상·경고·경고를 확인합니다.</p><p><b>기준 숫자를 수식 안에 직접 쓰면 나중에 무엇이 불편할까요?</b></p>
+<aside class="weekbox">
+<h4>8주 활동 · 세 경계값 판정표</h4>
+<p>G열에서 기준의 바로 아래, 같은 값, 바로 위를 찾습니다. L열 수식에 집계 B4를 고정하고 세 전표에서 판정 문구가 맞는지 살핍니다.</p>
+<div class="lab-actions"><a href="handout/w08.html">8주 유인물</a><a href="handout/m2-plus.html">쉬운 단계와 심화</a><a href="#quick-8">8주 확인 연습</a></div>
+<p><a href="index.html?board=1">기존 전자칠판</a> · 수업 슬라이드 열기 → Ⅲ. 계산작업 · 함수 → 「IF — 조건 하나로 갈라지기」</p>
+<div class="reference"><p class="hd-cap">자료 8 · 검사 지시서 · 불량이 집계 B4의 기준 5개 이하면 합격, 그보다 많으면 재검사입니다.</p><table><thead><tr><th>생산일보 행</th><th>A 전표</th><th>G 불량수량(개)</th><th>K 양품수량(개)</th></tr></thead><tbody><tr><th>4</th><td>T01</td><td>3</td><td>117</td></tr><tr><th>5</th><td>T02</td><td>5</td><td>75</td></tr><tr><th>6</th><td>T03</td><td>6</td><td>54</td></tr><tr><th>9</th><td>T06</td><td>4</td><td>86</td></tr></tbody></table></div>
+<h4>4번 시범 · 교육용 검사 기준이 2개 이하라면 불량 3개를 어떻게 판정할까요?</h4>
+<div class="reference"><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>불량 3개, 기준 2개</th><td>3≤2는 거짓</td><td>재검사</td></tr></tbody></table></div>
+<p class="question"><b>짝과 확인</b>　기준값을 한 곳에 두면 판정 수식 12개를 고치지 않아도 되는 이유는 무엇일까요?</p>
+<details><summary>ITQ와 함께 쓰는 P2 포장일보 연습 · 시작 파일과 완성 예시</summary>
+<p>P2의 J6:J7에서 F열과 E10을 비교합니다. 5개 이하를 합격으로 처리하고 한도를 4로 바꿨다가 돌려놓으세요.</p><p>이틀 생산량·불량은 ITQ 포장일보와 같습니다. 단가와 검사 한도는 이 연습에서만 씁니다. 본 과제는 아래의 전표 T01~T12 파일로 하세요.</p>
+<div class="lab-actions"><a href="files/P2-week-start_v1.xlsx" download>연습 시작 파일</a><a href="files/P2-week-finish_v1.xlsx" download>연습 완성 예시</a></div></details>
+<p><b>본 과제</b>　유인물 7번에 근거를 적고 아래의 과제 칸으로 옮기세요. 유인물을 모아 두세요.</p>
+<div class="lab-actions"><a href="files/prod-tally.xlsx" download>전표 T01~T12 원자료</a><a href="#response-8">과제 4번 8주 · 세 경계값 판정표</a></div>
+</aside></article>
+<article class="slide" hidden><small>9주 · 1차시</small><h3>조건 두 개를 모두 만족하는 행만 더한다</h3><p><b>SUMIFS(더할 범위, 조건 범위1, 조건1, 조건 범위2, 조건2)</b>는 두 조건이 모두 맞는 행만 더합니다. 범위의 <b>시작 행과 끝 행이 모두 같아야</b> 합니다. 결과가 맞는지는 포함된 행을 직접 표시해 봅니다.</p><p>시범: 「2월 10일, 프레스」 조건에서 해당하는 세 행의 15, 20, 10을 표시하면 합계는 45입니다.</p><p><b>조건에 맞는 행이 하나도 없으면 결과는 무엇일까요?</b></p>
+<aside class="weekbox">
+<h4>9주 활동 · 두 조건 집계 파일</h4>
+<p>집계 시트 B5와 B6에 날짜와 라인을 넣습니다. 합계 범위와 두 조건 범위의 첫 행과 끝 행이 맞는지 짚고 마지막 전표도 확인하세요.</p>
+<div class="lab-actions"><a href="handout/w09.html">9주 유인물</a><a href="handout/m2-plus.html">쉬운 단계와 심화</a><a href="#quick-9">9주 확인 연습</a></div>
+<p><a href="index.html?board=1">기존 전자칠판</a> · 수업 슬라이드 열기 → Ⅲ. 계산작업 · 함수 → 「조건이 붙은 집계 — COUNTIF · SUMIF」</p>
+<div class="reference"><p class="hd-cap">자료 9 · 집계 B5는 2027년 3월 3일, B6은 L1입니다. 생산일보 4~15행 중 3월 3일 전표를 모두 넣었습니다.</p><table><thead><tr><th>전표</th><th>B 작업일</th><th>D 라인</th><th>K 양품(개)</th></tr></thead><tbody><tr><th>T04 · T06</th><td>둘 다 3/3</td><td>둘 다 L1</td><td>98 · 86</td></tr><tr><th>T05 · T07</th><td>둘 다 3/3</td><td>둘 다 L2</td><td>49 · 63</td></tr><tr><th>T11</th><td>3/4</td><td>L1</td><td>122</td></tr><tr><th>T12</th><td>3/3</td><td>L1</td><td>48</td></tr></tbody></table></div>
+<h4>4번 시범 · 3월 2일 L1에 15개와 9개, L2에 8개가 있으면 이날 L1 합계는?</h4>
+<div class="reference"><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>L1의 15개와 9개</th><td>다른 라인의 8개는 제외</td><td>24개</td></tr></tbody></table></div>
+<p class="question"><b>짝과 확인</b>　라인만 바꿀 때 원자료 대신 집계 B6을 바꾸는 이유는 무엇일까요?</p>
+<details><summary>ITQ와 함께 쓰는 P2 포장일보 연습 · 시작 파일과 완성 예시</summary>
+<p>P2에서는 C16에 조회 라인 F10과 일치하는 D열의 양품을 합합니다. 본 과제는 작업일 조건이 하나 더 있습니다.</p><p>이틀 생산량·불량은 ITQ 포장일보와 같습니다. 단가와 검사 한도는 이 연습에서만 씁니다. 본 과제는 아래의 전표 T01~T12 파일로 하세요.</p>
+<div class="lab-actions"><a href="files/P2-week-start_v1.xlsx" download>연습 시작 파일</a><a href="files/P2-week-finish_v1.xlsx" download>연습 완성 예시</a></div></details>
+<p><b>본 과제</b>　유인물 7번에 근거를 적고 아래의 과제 칸으로 옮기세요. 유인물을 모아 두세요.</p>
+<div class="lab-actions"><a href="files/prod-tally.xlsx" download>전표 T01~T12 원자료</a><a href="#response-9">과제 5번 9주 · 두 조건 집계</a></div>
+</aside></article>
+<article class="slide" hidden><small>10주 · 1차시</small><h3>오류가 없어도 총액은 틀릴 수 있다</h3><p>기준표의 단가가 <b>빈칸이면 찾은 결과가 0</b>이 되어 금액도 0원이 됩니다. 오류 표시가 없으니 0인 행을 찾아 원인을 따라갑니다. 고칠 때는 결과 칸이 아니라 <b>원자료</b>를 고치고, 다시 열어 갱신됐는지 봅니다.</p><p>시범: 재료비 합계가 예상보다 적어 0원인 행을 찾았더니 기준표의 「고무판」 단가가 비어 있었습니다.</p><p><b>0원인 칸에 금액을 직접 써 넣으면 왜 안 될까요?</b></p>
+<aside class="weekbox">
+<h4>10주 활동 · 수정 전후 집계 통합문서</h4>
+<p>기준표를 바꾸기 전 파일을 따로 저장합니다. J열에서 0을 찾고 두 전표에 적힌 단가를 비교하여 담당자 확인 뒤 기준표 한 칸만 바꾸세요. 저장한 파일을 다시 엽니다.</p>
+<div class="lab-actions"><a href="handout/w10.html">10주 유인물</a><a href="handout/m2-plus.html">쉬운 단계와 심화</a><a href="#quick-10">10주 확인 연습</a></div>
+<p><a href="index.html?board=1">기존 전자칠판</a> · 수업 슬라이드 열기 → Ⅲ. 계산작업 · 함수 → 「표에서 찾아오기 — VLOOKUP · INDEX · MATCH」</p>
+<div class="reference"><p class="hd-cap">자료 10 · M 납품금액 = K 양품 × J 기준단가 · 기준표 C7은 P-40의 비어 있는 단가 칸입니다.</p><table><thead><tr><th>전표</th><th>코드</th><th>K 양품(개)</th><th>H 전표단가(원)</th><th>J 조회(원)</th></tr></thead><tbody><tr><th>T02</th><td>P-20</td><td>75</td><td>1,200</td><td>1,200</td></tr><tr><th>T05</th><td>P-40</td><td>49</td><td>900</td><td>0</td></tr><tr><th>T08</th><td>P-40</td><td>40</td><td>900</td><td>0</td></tr><tr><th>나머지 전표</th><td>P-10·20·30</td><td>각 전표별</td><td>단가 기입</td><td>M 합계 524,600원</td></tr></tbody></table></div>
+<h4>4번 시범 · 양품 20개의 단가가 0원에서 300원으로 바뀌면 금액은 얼마나 늘까요?</h4>
+<div class="reference"><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>20개 × 단가 차이</th><td>20 × (300−0)</td><td>6,000원 증가</td></tr></tbody></table></div>
+<p class="question"><b>짝과 확인</b>　T05와 T08의 단가가 달랐다면 어떤 기록부터 더 확인해야 할까요?</p>
+<details><summary>ITQ와 함께 쓰는 P2 포장일보 연습 · 시작 파일과 완성 예시</summary>
+<p>P2의 K열에 양품수량과 단가를 곱하고 C17에서 합칩니다. 연습 단가 C10을 바꾸면 어떤 셀이 함께 변하나요?</p><p>이틀 생산량·불량은 ITQ 포장일보와 같습니다. 단가와 검사 한도는 이 연습에서만 씁니다. 본 과제는 아래의 전표 T01~T12 파일로 하세요.</p>
+<div class="lab-actions"><a href="files/P2-week-start_v1.xlsx" download>연습 시작 파일</a><a href="files/P2-week-finish_v1.xlsx" download>연습 완성 예시</a></div></details>
+<p><b>본 과제</b>　유인물 7번에 근거를 적고 아래의 과제 칸으로 옮기세요. 기록을 모아 답안 파일을 제출하세요.</p>
+<div class="lab-actions"><a href="files/prod-tally.xlsx" download>전표 T01~T12 원자료</a><a href="#response-10">과제 6번 10주 · 수정 전후 집계</a></div>
+</aside></article><div class="controls"><button id="prev" type="button">이전 장</button><output id="position" aria-live="polite"></output><button id="next" type="button">다음 장</button></div></section>
+<section id="practice"><h2>주차별 연습</h2><p>학습지와 다른 예로 한 문항씩 풀어 보세요. 한 번 고르면 풀이가 나옵니다.</p><div class="practice-grid"><div class="quick" id="quick-5" data-correct="1" data-explanation="검사한 수량 16개에 전표단가 200원을 곱합니다."><small>5주 · 적용</small><p><b>검사한 16개 전체에 200원씩 적용할 때, 불량 2개를 빼기 전의 전표금액은?</b></p><button type="button">2,800원</button><button type="button">3,200원</button><p role="status"></p><a href="handout/w05.html">5주 유인물</a> <a href="#response-5">과제 칸</a></div><div class="quick" id="quick-6" data-correct="0" data-explanation="세 번째 인수는 표에서 몇 번째 열을 가져올지 정합니다."><small>6주 · 찾기</small><p><b>=VLOOKUP(E4,$A$4:$C$9,2,FALSE)가 가져오는 값은?</b></p><button type="button">표의 둘째 열 값</button><button type="button">표의 둘째 행 값</button><p role="status"></p><a href="handout/w06.html">6주 유인물</a> <a href="#response-6">과제 칸</a></div><div class="quick" id="quick-7" data-correct="0" data-explanation="검사수량에서 불량수량을 빼면 37개입니다."><small>7주 · 적용</small><p><b>검사 40개에서 불량 3개를 제외한 양품은?</b></p><button type="button">37개</button><button type="button">43개</button><p role="status"></p><a href="handout/w07.html">7주 유인물</a> <a href="#response-7">과제 칸</a></div><div class="quick" id="quick-8" data-correct="1" data-explanation="「미만」은 3을 포함하지 않습니다."><small>8주 · 경계</small><p><b>불량 3개 미만이면 합격이다. 불량이 3개인 제품은?</b></p><button type="button">합격</button><button type="button">합격이 아니다</button><p role="status"></p><a href="handout/w08.html">8주 유인물</a> <a href="#response-8">과제 칸</a></div><div class="quick" id="quick-9" data-correct="1" data-explanation="SUMIFS는 더할 범위를 먼저 쓰고 조건 범위와 조건을 짝지어 씁니다."><small>9주 · 조건부 합계</small><p><b>SUMIFS에서 맨 앞에 쓰는 것은?</b></p><button type="button">조건 범위</button><button type="button">더할 범위</button><p role="status"></p><a href="handout/w09.html">9주 유인물</a> <a href="#response-9">과제 칸</a></div><div class="quick" data-correct="0" data-explanation="두 조건 가운데 하나라도 맞지 않으면 빠집니다."><small>9주 · 두 조건</small><p><b>「야간」과 「2호기」를 모두 만족해야 한다. 야간 1호기 행은?</b></p><button type="button">더하지 않는다</button><button type="button">더한다</button><p role="status"></p></div><div class="quick" id="quick-10" data-correct="0" data-explanation="수량이 있는데 금액이 0이면 단가가 0이거나 비었는지 확인합니다."><small>10주 · 원인 찾기</small><p><b>금액이 0원인 행이 하나 있고 수량은 25개이다. 먼저 볼 곳은?</b></p><button type="button">기준표의 단가</button><button type="button">글자 색</button><p role="status"></p><a href="handout/w10.html">10주 유인물</a> <a href="#response-10">과제 칸</a></div></div></section>
 <section id="worksheet"><h2>생산일보 함수 집계 학습지</h2><p class="paper">컴활 1급 3~5차시 · 5~10주　반 ______　번호 ______　이름 ____________</p><div class="model"><p class="screen">좁은 화면에서는 표를 옆으로 밀어 보세요.</p><div class="wide"><table class=""><caption>생산일보 시트(4행부터 15행) · 수량 개, 단가 원</caption><thead><tr><th>행</th><th>전표</th><th>작업일</th><th>교대</th><th>라인</th><th>품목코드</th><th>검사수량</th><th>불량수량</th><th>전표단가</th></tr></thead><tbody><tr><td>4</td><td>T01</td><td>3/2</td><td>주간</td><td>L1</td><td>P-10</td><td>120</td><td>3</td><td>500</td></tr><tr><td>5</td><td>T02</td><td>3/2</td><td>주간</td><td>L2</td><td>P-20</td><td>80</td><td>5</td><td>1,200</td></tr><tr><td>6</td><td>T03</td><td>3/2</td><td>야간</td><td>L1</td><td>P-30</td><td>60</td><td>6</td><td>800</td></tr><tr><td>7</td><td>T04</td><td>3/3</td><td>주간</td><td>L1</td><td>P-10</td><td>100</td><td>2</td><td>500</td></tr><tr><td>8</td><td>T05</td><td>3/3</td><td>주간</td><td>L2</td><td>P-40</td><td>50</td><td>1</td><td>900</td></tr><tr><td>9</td><td>T06</td><td>3/3</td><td>야간</td><td>L1</td><td>P-20</td><td>90</td><td>4</td><td>1,200</td></tr><tr><td>10</td><td>T07</td><td>3/3</td><td>야간</td><td>L2</td><td>P-30</td><td>70</td><td>7</td><td>800</td></tr><tr><td>11</td><td>T08</td><td>3/4</td><td>주간</td><td>L1</td><td>P-40</td><td>40</td><td>0</td><td>900</td></tr><tr><td>12</td><td>T09</td><td>3/4</td><td>주간</td><td>L2</td><td>P-10</td><td>110</td><td>5</td><td>550</td></tr><tr><td>13</td><td>T10</td><td>3/4</td><td>야간</td><td>L1</td><td>P-20</td><td>60</td><td>3</td><td>1,200</td></tr><tr><td>14</td><td>T11</td><td>3/4</td><td>야간</td><td>L2</td><td>P-10</td><td>130</td><td>8</td><td>500</td></tr><tr><td>15</td><td>T12</td><td>3/3</td><td>주간</td><td>L1</td><td>P-30</td><td>50</td><td>2</td><td>800</td></tr></tbody></table></div><div class="tables"><table class=""><caption>기준표 시트(4행부터 7행)</caption><thead><tr><th>A 품목코드</th><th>B 품명</th><th>C 기준단가</th></tr></thead><tbody><tr><td>P-10</td><td>고정 브래킷</td><td>500</td></tr><tr><td>P-20</td><td>축 커버</td><td>1,200</td></tr><tr><td>P-30</td><td>센서 받침</td><td>800</td></tr><tr><td>P-40</td><td>배관 클립</td><td></td></tr></tbody></table><table><caption>집계 시트</caption><tbody><tr><th>B4</th><td>합격 기준: 불량 5개 이하</td></tr><tr><th>B5 · B6</th><td>찾을 작업일 2027-03-03 · 찾을 라인 L1</td></tr><tr><th>B7</th><td>두 조건 양품 합계</td></tr><tr><th>B8 · B9 · B10</th><td>주간 · 야간 · 전체 양품 합계</td></tr><tr><th>B11</th><td>납품금액 합계</td></tr></tbody></table></div><p>수식을 넣을 열: I 전표금액 · J 기준단가 · K 양품수량 · L 판정 · M 납품금액</p><table style="width:100%;margin-top:4mm"><caption>실습을 마치고 짝과 확인할 것</caption><tbody><tr><th>□ 금액·단가</th><td style="padding:2mm">먼저 원본을 복사하고 I열의 첫 행과 끝 행을 손으로 검산합니다.</td></tr><tr><th>□ 조회</th><td style="padding:2mm">E4를 바꿨다가 다시 돌린 뒤 J열과 전표의 단가를 대조합니다.</td></tr><tr><th>□ 양품·판정</th><td style="padding:2mm">교대별 합계를 합친 값과 전체 합계, 기준에 걸친 전표를 확인합니다.</td></tr><tr><th>□ 조건별 합계</th><td style="padding:2mm">필터에 포함된 전표번호와 수식이 참조하는 마지막 행을 확인합니다.</td></tr><tr><th>□ 금액 재확인</th><td style="padding:2mm">기준표를 바꾸기 전과 바꾼 뒤의 합계 차이를 기록합니다.</td></tr></tbody></table></div>
 <div class="task-row"><b>5주 · 행별 금액 수식</b><p>I4(전표금액 = 검사수량 × 전표단가)와 채운 뒤 I15의 수식을 쓰고, 두 칸의 값을 손 계산과 비교하세요.</p><div class="write"></div><div class="write"></div></div>
 <div class="task-row"><b>6주 · 코드 조회</b><p>J4에 기준단가를 찾는 수식을 쓰고, E4를 P-20으로 바꿨을 때의 값과 전표단가가 기준과 다른 전표를 찾으세요.</p><div class="write"></div><div class="write"></div></div>
@@ -41,12 +146,12 @@
 <div class="task-row"><b>10주 · 수정 전후 집계</b><p>납품금액이 0원인 전표와 원인을 찾고, 전표단가를 근거로 기준표를 고친 뒤 B11 합계의 전후 값과 차이를 검산하세요.</p><div class="write"></div><div class="write"></div></div>
 <button id="print" type="button">모듈 자료·기록지 A4 2쪽 인쇄</button></section>
 <section id="assignment"><h2>개인 파일 과제 · 수식이 남은 엑셀 파일</h2><a href="#worksheet">학습지의 자료 다시 보기</a><div class="handout"><p>노란 칸에 수식을 넣고 반_번호_이름_생산집계_v2.xlsx 처럼 새 이름으로 저장하세요. <b>완성한 엑셀과 아래 답안 파일 두 개</b>를 함께 냅니다.</p><a class="download" href="files/prod-tally.xlsx" download="1급_함수집계_생산일보_v1.xlsx">생산일보 집계 엑셀 내려받기</a></div><form id="answer" data-tool="prodtally" data-task="컴활 1급 3~5차시 · 생산 자료를 함수로 집계하기"><div class="identity"><label>반<input name="cls" maxlength="40" required></label><label>번호<input name="num" maxlength="20" required></label><label>이름<input name="student" maxlength="40" required></label></div>
-<label>5주 · 행별 금액 수식<textarea name="part1" placeholder="I4와 I15의 수식과 값을 쓰세요." maxlength="500" required></textarea></label>
-<label>6주 · 코드 조회<textarea name="part2" placeholder="J4의 수식, 코드를 바꾼 결과, 단가가 다른 전표를 쓰세요." maxlength="600" required></textarea></label>
-<label>7주 · 양품 수량·검산<textarea name="part3" placeholder="K4, B8, B9, B10의 수식과 값, 검산식을 쓰세요." maxlength="800" required></textarea></label>
-<label>8주 · 세 경계값 판정표<textarea name="part4" placeholder="L4의 수식과 세 전표의 번호·불량 수·판정을 쓰세요." maxlength="600" required></textarea></label>
-<label>9주 · 두 조건 집계<textarea name="part5" placeholder="B7의 수식, L1과 L2의 값, 각각 포함된 전표를 쓰세요." maxlength="800" required></textarea></label>
-<label>10주 · 수정 전후 집계<textarea name="part6" placeholder="0원인 전표와 원인, 고친 칸, 전후 합계와 차이의 검산식을 쓰세요." maxlength="800" required></textarea></label><button class="primary" type="submit">답안 파일 내려받기</button><p role="status" id="status"></p><p>내려받은 파일을 선생님이 안내한 곳에 제출하세요.</p></form></section><nav class="module-nav screen" aria-label="과목 안 이동"><a href="index.html">← 컴활 1급 엑셀 홈</a></nav></main><script>'use strict';
+<div class="answer-route" id="response-5"><a href="handout/w05.html">5주 유인물 7번</a> → 과제 1번</div><label>5주 · 행별 금액 수식<textarea name="part1" placeholder="I4와 I15의 수식과 값을 쓰세요." maxlength="500" required></textarea></label>
+<div class="answer-route" id="response-6"><a href="handout/w06.html">6주 유인물 7번</a> → 과제 2번</div><label>6주 · 코드 조회<textarea name="part2" placeholder="J4의 수식, 코드를 바꾼 결과, 단가가 다른 전표를 쓰세요." maxlength="600" required></textarea></label>
+<div class="answer-route" id="response-7"><a href="handout/w07.html">7주 유인물 7번</a> → 과제 3번</div><label>7주 · 양품 수량·검산<textarea name="part3" placeholder="K4, B8, B9, B10의 수식과 값, 검산식을 쓰세요." maxlength="800" required></textarea></label>
+<div class="answer-route" id="response-8"><a href="handout/w08.html">8주 유인물 7번</a> → 과제 4번</div><label>8주 · 세 경계값 판정표<textarea name="part4" placeholder="L4의 수식과 세 전표의 번호·불량 수·판정을 쓰세요." maxlength="600" required></textarea></label>
+<div class="answer-route" id="response-9"><a href="handout/w09.html">9주 유인물 7번</a> → 과제 5번</div><label>9주 · 두 조건 집계<textarea name="part5" placeholder="B7의 수식, L1과 L2의 값, 각각 포함된 전표를 쓰세요." maxlength="800" required></textarea></label>
+<div class="answer-route" id="response-10"><a href="handout/w10.html">10주 유인물 7번</a> → 과제 6번</div><label>10주 · 수정 전후 집계<textarea name="part6" placeholder="0원인 전표와 원인, 고친 칸, 전후 합계와 차이의 검산식을 쓰세요." maxlength="800" required></textarea></label><button class="primary" type="submit">답안 파일 내려받기</button><p role="status" id="status"></p><p>내려받은 파일을 선생님이 안내한 곳에 제출하세요.</p></form></section><nav class="module-nav screen" aria-label="과목 안 이동"><a href="index.html">← 컴활 1급 엑셀 홈</a></nav></main><script>'use strict';
 const slides = Array.from(document.querySelectorAll('.slide'));
 const prev = document.querySelector('#prev');
 const next = document.querySelector('#next');
@@ -61,7 +166,7 @@ function showSlide(index) {
 }
 prev.addEventListener('click', () => showSlide(current - 1));
 next.addEventListener('click', () => showSlide(current + 1));
-showSlide(0);
+showSlide(Math.max(0,Math.min(slides.length-1,Number(new URLSearchParams(location.search).get('w'))-5))||0);
 
 document.querySelectorAll('.quick').forEach(card => {
   const choices = card.querySelectorAll('button');
@@ -106,4 +211,4 @@ form.addEventListener('submit', event => {
   document.querySelector('#status').textContent = '답안 파일을 내려받았습니다. 선생님이 안내한 곳에 제출하세요.';
 });</script>
 <script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script>
-</body></html>
+<script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script></body></html>
