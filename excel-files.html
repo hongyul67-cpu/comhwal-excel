@@ -43,7 +43,7 @@
   .sheets{font-size:12px;color:var(--tx2);background:var(--card2);border-radius:9px;
     padding:8px 12px;margin-bottom:6px;font-family:'Consolas',monospace}
   .cnt{font-size:12px;color:var(--ok);margin:0 0 12px 2px;font-weight:700}
-  ul.miss{margin:0 0 14px;padding-left:20px;font-size:13.5px;line-height:1.85;color:var(--tx2)}
+  ul.miss{overflow-wrap:anywhere;margin:0 0 14px;padding-left:20px;font-size:13.5px;line-height:1.85;color:var(--tx2)}
   ul.miss li::marker{color:var(--pri2)}
   .dl{display:inline-flex;align-items:center;gap:8px;background:var(--pri);color:#fff;
     text-decoration:none;border-radius:11px;padding:12px 18px;font-size:15px;font-weight:700;
@@ -170,13 +170,13 @@
     <div class="cnt">문제 44개 + 표 채우기 120칸 · 함수사전 25개</div>
     <ul class="miss">
       <li>배열 수식 — =SUM((조건)*범위) 로 조건에 맞는 것만 더하기</li>
-      <li>AVERAGE(IF(…)) · MAX(IF(…)) — Ctrl+Shift+Enter</li>
+      <li>AVERAGE(IF(…)) · MAX(IF(…)) — 기존 배열 방식은 Ctrl+Shift+Enter</li>
       <li>SUMPRODUCT 로 조건 두 개 한꺼번에</li>
       <li>IFS · 중첩 IF · AND/OR 로 등급 매기기</li>
       <li>INDEX+MATCH — 가장 불량이 많았던 로트 찾기 · VLOOKUP 근사값(TRUE)</li>
       <li>COUNTIFS · SUMIFS · AVERAGEIFS · STDEV.S · RANK.EQ</li>
-      <li>로트번호 뜯어보기 — MID·RIGHT·FIND·LEN</li>
-      <li>DSUM·DAVERAGE·DCOUNT·DCOUNTA·DMAX·DMIN + 고급 필터 수식 조건</li>
+      <li>로트번호 뜯어보기 — MID · RIGHT · FIND · LEN</li>
+      <li>DSUM · DAVERAGE · DCOUNT · DCOUNTA · DMAX · DMIN + 고급 필터 수식 조건</li>
     </ul>
     <a class="dl" href="files/g1-01-func-quality.xlsx" download="1급_01_계산작업_공정품질_v2.xlsx">⬇ 내려받기</a>
     <span class="fsize">33 KB · xlsx</span>
