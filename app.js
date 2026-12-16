@@ -30,8 +30,8 @@ var FX_MORE = {};
 function fxFile(cat) {
   for (var i = 0; i < FX_FILES.length; i++) if (FX_FILES[i][0] === cat) {
     var n = ('0' + (i + 1)).slice(-2);
-    return { href: 'files/fx/g1-fx-' + n + '-' + FX_FILES[i][1] + '.xlsx',
-             dl: '1급_함수연습_' + n + '_' + FX_FILES[i][2] + '_v1.xlsx', short: FX_FILES[i][2] };
+    return { href: 'files/fx/g1-fx-' + n + '-' + FX_FILES[i][1] + '_v2.xlsx',
+             dl: '1급_함수연습_' + n + '_' + FX_FILES[i][2] + '_v2.xlsx', short: FX_FILES[i][2] };
   }
   return null;
 }
@@ -93,7 +93,7 @@ function startPractice(fixed) {
   state.fixed = (fixed === true);
   var pool = state.cat === '전체' ? PROBS : PROBS.filter(function (p) { return p.cat === state.cat; });
   state.queue = state.fixed ? pool.slice() : shuffle(pool);
-  state.idx = 0; state.correct = 0; state.done = 0; state.marked = {}; state.startTime = Date.now();
+  state.idx = 0; state.correct = 0; state.done = 0; state.marked = {}; state.records = {}; state.startTime = Date.now();
   if (!state.queue.length) return;
   hide('start'); hide('result'); show('practice');
   renderProblem();
@@ -113,7 +113,7 @@ function renderProblem() {
   $('pTitle').textContent = p.title;
   $('pPrompt').innerHTML = p.prompt + (isMulti() ?
     '<div class="fillnote">⬇ <b>' + firstAddr() + '</b> 에 수식을 넣고 <b>채우기 핸들</b>(노란 칸 오른쪽 아래 ■)을 <b>' +
-    lastAddr() + '</b> 까지 끌어내리세요. 사람마다 결과가 다르게 나와야 합니다.</div>' : '');
+    lastAddr() + '</b> 까지 끌어내리세요. 각 행의 입력값으로 계산되는지 확인하세요.</div>' : '');
   $('fb').innerHTML = '';
   renderSheet(p);
 
@@ -126,11 +126,19 @@ function renderProblem() {
     '<button class="btn green" onclick="checkAnswer()">확인</button>' +
     (isMulti() ? '<button class="btn sec" id="fillAllBtn" onclick="fillAll()">⬇ 끝까지 채우기</button>' : '') +
     '<button class="btn sec" onclick="showHint()">💡 힌트</button>' +
-    '<button class="btn ghost" onclick="showModel()">모범답안</button>' +
     '<button class="btn ghost" onclick="skipProblem()">' + (state.fixed ? '다음 →' : '건너뛰기 →') + '</button>' +
     (state.fixed ? jumpSelectHtml() : '');
-  updateLive();
-  setTimeout(function () { fx.focus(); }, 40);
+  var record = state.records[state.idx];
+  if (record) {
+    state.answered = true; state.fillTo = state.tr.r1; state.sel = record.sel;
+    fx.value = record.fx; fx.disabled = true;
+    $('sheet').innerHTML = record.sheet;
+    $('fb').innerHTML = record.feedback;
+    lockTools(); showCellFx();
+  } else {
+    updateLive();
+    setTimeout(function () { if (!fx.disabled) fx.focus(); }, 40);
+  }
 }
 
 /* 수업용 — 원하는 문제 번호로 바로 이동 (선생님이 "12번 볼게요" 할 때) */
@@ -317,23 +325,48 @@ function showCellFx() {
 /* ---------- 채점 ---------- */
 function valEqual(a, b) {
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-9;
-  // 숫자 문자열 허용
-  var na = Number(a), nb = Number(b);
-  if (!isNaN(na) && !isNaN(nb) && String(a).trim() !== '' && String(b).trim() !== '') return Math.abs(na - nb) < 1e-9;
-  return String(a).trim() === String(b).trim();
+  return a === b;
+}
+function lockTools(){
+  var tools=$('toolBtns');
+  ['checkAnswer()', 'fillAll()', 'showHint()'].forEach(function(name){
+    var el=tools.querySelector('[onclick="'+name+'"]');
+    if(el) el.disabled=true;
+  });
+}
+/* 같은 결과를 우연히 낸 식은 비교용 입력에서도 확인한다. 학생 표 자체는 바꾸지 않는다. */
+function checkMethod(p,raw) {
+  var body=raw.replace(/"(?:[^"]|"")*"/g,'""').toUpperCase().replace(/\s/g,'');
+  var names=body.match(/[A-Z][A-Z_.0-9]*(?=\()/g)||[];
+  var missing=(p.required||[]).filter(function(n){return names.indexOf(n)<0;});
+  if (missing.length) return '지정 함수 '+missing.join(' · ')+' 사용을 확인하세요.';
+  if (p.array && (!/:/.test(body)||!/(?:[=<>]|\bIF\()/.test(body.slice(1)) || !/(SUM|AVERAGE|COUNT|MAX|MIN)\(/.test(body)))
+    return '배열 수식에서는 범위 전체의 조건을 비교해 나온 배열을 집계하세요.';
+  if ((p.id==='weekday1'||p.id==='wd2')&&!/WEEKDAY\([^()]+,2\)/.test(body))
+    return '문제에서 지정한 요일 번호 체계를 확인하세요.';
+  if ((p.id==='rank1'||p.id==='rank_asc')&&body.indexOf('$B$2:$B$5')<0)
+    return '지시된 비교 범위를 열과 행 모두 고정하세요.';
+  var other=p.grid.map(function(row){return row.slice();});
+  Object.keys(p.variant).forEach(function(k){var a=XLShift.range(k);other[a.r0][a.c]=p.variant[k];});
+  for (var row=state.tr.r0;row<=state.tr.r1;row++){
+    var f=formulaAt(raw,row), refs=f.replace(/"(?:[^"]|"")*"/g,'').toUpperCase().match(/[$]?[A-Z]{1,3}[$]?\d+(?::[$]?[A-Z]{1,3}[$]?\d+)?/g)||[];
+    if (refs.some(function(t){
+      var pair=t.split(':'),a=XLShift.range(pair[0]),b=XLShift.range(pair[1]||pair[0]);
+      return Math.min(a.r0,b.r0)<=row&&Math.max(a.r0,b.r0)>=row&&Math.min(a.c,b.c)<=state.tr.c&&Math.max(a.c,b.c)>=state.tr.c;
+    })) return '수식이 자기 칸을 참조합니다. 계산에 쓰는 범위에서 결과 칸을 제외하세요.';
+    var test=XLEngine.evaluate(f,other), want=XLEngine.evaluate(formulaAt(p.answer,row),other);
+    if ('error' in test || 'error' in want || !valEqual(test.value,want.value))
+      return '입력값을 바꿔 확인할 때 '+addrOf(row)+' 결과가 달라집니다. '+Object.keys(p.variant).map(function(k){return k+' → '+escapeHtml(p.variant[k]);}).join(', ')+'일 때의 조건과 참조를 다시 살펴보세요.';
+  }
+  return '';
 }
 function checkAnswer() {
   if (state.answered) { nextProblem(); return; }
   var p = state.queue[state.idx];
   var raw = $('fx').value.trim();
   if (!raw) { flash('수식을 입력하세요. (예: =IF(...))', 'no'); return; }
-  /* 답을 값으로 그냥 적어 버리면(예: =15) 결과값이 같아 정답 처리되던 것을 막는다.
-     함수 연습이 목적이므로 셀 참조(A2, B2:B5)나 함수 호출( SUM( ... )이 하나도 없으면 채점하지 않는다. */
-  var body = raw.replace(/^=/, '');
-  var hasRef = /\$?[A-Za-z]{1,3}\$?\d+/.test(body);       /* A2, $B$5 같은 셀 주소 */
-  var hasFunc = /[A-Za-z]{2,}\s*\(/.test(body);           /* SUM( , IF( 같은 함수 */
-  if (!hasRef && !hasFunc) {
-    flash('값을 그대로 적으면 안 돼요. <b>셀 주소나 함수</b>를 써서 수식으로 만들어 보세요. (예: =SUM(B2:B5))', 'no');
+  if (!/^=/.test(raw)||!/\$?[A-Za-z]{1,3}\$?\d+/.test(raw.replace(/"(?:[^"]|"")*"/g,''))) {
+    flash('등호로 시작하고 표에 있는 원본 셀을 참조하는 수식을 입력하세요.', 'no');
     return;
   }
   var r0 = state.tr.r0, r1 = state.tr.r1;
@@ -369,10 +402,12 @@ function checkAnswer() {
   paintHandle();
   var myFirst = ('error' in rows[0].mine) ? '오류' : fmt(rows[0].mine.value);
   if (allOk) {
+    var method=checkMethod(p,raw);
+    if(method){ finish('<b>❌ 계산값은 일치하지만 풀이 조건을 확인하세요.</b><br>'+method,'no',p); return; }
     /* 수업용은 앞뒤로 오갈 수 있어 같은 문제를 두 번 맞혀도 점수가 중복되지 않게 한다 */
     if (!state.marked[state.idx]) { state.marked[state.idx] = 1; state.correct++; }
     $('scoreLabel').textContent = state.correct + '점';
-    finish(isMulti() ? '<b>✅ 정답!</b> ' + rows.length + '칸 모두 맞았어요. 사람마다 다른 결과가 제대로 나왔습니다.'
+    finish(isMulti() ? '<b>✅ 정답!</b> ' + rows.length + '칸 모두 맞았어요. 아래 행까지 수식이 바르게 적용됐습니다.'
                      : '<b>✅ 정답!</b> 노란 칸에 나온 계산 결과: <b>' + escapeHtml(myFirst) + '</b>', 'ok', p);
     return;
   }
@@ -425,11 +460,13 @@ function flash(msg, cls) { $('fb').innerHTML = '<div class="feedback ' + cls + '
 function finish(msg, cls, p) {
   var last = state.idx === state.queue.length - 1;
   $('fb').innerHTML = '<div class="feedback ' + cls + '">' + msg +
-    '<div style="margin-top:8px">모범답안 <span class="ansline">' + p.answer + '</span></div>' +
+    '<div style="margin-top:8px">모범답안 <span class="ansline">' + escapeHtml(p.answer) + '</span></div>' +
     (p.hint ? '<div style="margin-top:6px;color:var(--tx2)">💡 ' + p.hint + '</div>' : '') +
     xlBoxHtml(p) +
     '<div class="row" style="margin-top:12px"><button class="btn" onclick="nextProblem()">' +
     (last ? '결과 보기 →' : '다음 문제 →') + '</button></div></div>';
+  lockTools();
+  state.records[state.idx] = {fx:$('fx').value, sheet:$('sheet').innerHTML, sel:state.sel, feedback:$('fb').innerHTML};
 }
 function nextProblem() {
   if (state.idx < state.queue.length - 1) { state.idx++; renderProblem(); }
@@ -441,19 +478,8 @@ function skipProblem() {
   nextProblem();
 }
 function showHint() {
-  var p = state.queue[state.idx];
-  flash('💡 ' + (p.hint || '힌트가 없습니다.'), 'ok');
-}
-function showModel() {
-  var p = state.queue[state.idx];
-  var m = XLEngine.evaluate(p.answer, p.grid);
-  var mv = ('error' in m) ? '-' : fmt(m.value);
-  $('fb').innerHTML = '<div class="feedback ok">모범답안 <span class="ansline">' + p.answer + '</span>' +
-    '<div style="margin-top:6px">이 수식을 ' + (isMulti() ? '<b>' + firstAddr() + '</b> 에 넣으면' : '넣으면 노란 칸에') + ' <b>' + escapeHtml(mv) + '</b> 이(가) 나옵니다.' +
-    (isMulti() ? ' 그다음 ' + lastAddr() + ' 까지 끌어내립니다.' : '') + '</div>' +
-    (p.hint ? '<div style="margin-top:6px;color:var(--tx2)">💡 ' + p.hint + '</div>' : '') +
-    '<div style="margin-top:6px;color:var(--tx2);font-size:13px">입력줄에 직접 따라 쳐 보고' +
-    (isMulti() ? ' 끝까지 끌어내린 뒤' : '') + ' [확인]을 눌러 보세요.</div>' + xlBoxHtml(p) + '</div>';
+  if(state.answered)return;
+  flash('💡 '+escapeHtml(state.queue[state.idx].clue),'ok');
 }
 
 /* ---------- 결과 ---------- */

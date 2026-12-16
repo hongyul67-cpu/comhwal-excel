@@ -112,6 +112,24 @@ var FIGS = (function () {
   return {
 
   /* ─────────── Ⅰ. 기본작업 ─────────── */
+  roles: { cards: ['실기가 묻는 네 가지 작업'], slide: true, cap: '생산일보 한 장에서 하는 네 가지 작업',
+    draw: function () {
+      var s = t(18,26,'생산일보의 하루', {size:17,b:1,c:C.ink});
+      [['기본작업','원본 불러오기','일자 · 라인 · 수량',C.blue],['계산작업','양품 금액 구하기','양품 수량 × 단가',C.green],['분석작업','라인별 합계','L1 · L2 비교',C.blue],['기타작업','서식 반복 적용','매크로 기록과 실행',C.green]].forEach(function(x,i){
+        var l=14+(i%2)*232, y=46+Math.floor(i/2)*115;
+        s+=box(l,y,220,101,{fill:'#f5f8fc',c:x[3],r:10,w:1.4})+t(l+14,y+21,x[0],{c:x[3],b:1,size:15})+t(l+14,y+52,x[1],{c:C.ink,size:18,b:1})+t(l+14,y+79,x[2],{size:15,c:C.sub});
+      });
+      return F.svg(480,276,s);
+    }},
+  macroKey: { cards: ['매크로 이름과 바로 가기 키'], slide: true, cap: '이름은 첫 글자부터, 단축키는 기존 명령과 겹치는지부터 확인한다.',
+    draw: function() {
+      var s=t(15,23,'매크로 이름과 단축키 비교',{size:18,b:1});
+      [['검사표_정리2','문자로 시작 · 공백 없음',C.green],['2교대_정리','숫자로 시작',C.red],['Ctrl + S','기존 저장 명령과 충돌',C.red]].forEach(function(row,i){
+        var y=45+58*i;
+        s+=box(14,y,452,50,{fill:'#f7fafc',c:row[2],r:8,w:1.5})+t(28,y+25,row[0],{size:17,b:1,c:row[2]})+t(188,y+25,row[1],{size:16,c:C.ink});
+      });
+      return F.svg(480,225,s);
+    }},
   query: { cards: ['외부 데이터 가져오기'], slide: 'q',
     cap: 'Microsoft Query — 가져올 열 · 조건 · 정렬을 가져올 때 정한다 (다 가져와서 지우는 것이 아니다)',
     draw: function () {
@@ -135,7 +153,7 @@ var FIGS = (function () {
       s += arrow(x + 99, 142, x + 99, 168, { c: C.ink });
       var b = sheet(x + 30, 172, { cols: ['A', 'B'], cw: [60, 56], fs: 13, rh: 22, rows: [['제품', '수량'], ['기어', '80'], ['볼트', '50'], ['축', '20']], head: 1, fill: { '1,0:3,1': 'g' } });
       s += b.s + t(x + 30, 290, '시트에 «표»로 들어온다', { size: 13, c: C.sub });
-      s += t(14, 184, '[데이터] → [외부 데이터', { size: 13, b: 1, ans: true }) + t(14, 204, '가져오기] → [기타 원본]', { size: 13, b: 1, ans: true }) +
+      s += t(14, 184, '[데이터] → 가져오기', { size: 13, b: 1, ans: true }) + t(14, 204, '기타 원본 / 레거시', { size: 13, b: 1, ans: true }) +
         t(14, 224, '→ [Microsoft Query]', { size: 13, b: 1, c: C.blue });
       s += t(14, 258, '필요하면 [표 디자인] →', { size: 13, c: C.sub }) + t(14, 278, '[범위로 변환]', { size: 13, c: C.sub });
       return F.svg(480, 304, s);
@@ -385,7 +403,7 @@ var FIGS = (function () {
   fv: { cards: ['날짜 함수와 재무 함수 FV'], slide: 'q',
     cap: 'FV — 정기적으로 넣은 돈의 미래 가치. rate 와 nper 는 같은 단위(월)로 맞춘다 (숫자는 예시)',
     draw: function () {
-      var s = t(14, 22, '연이율 6% · 매월 10만 원 · 2년', { size: 15, b: 1 });
+      var s = t(14, 22, '연이율 6% · 매월 말 10만 원 · 2년', { size: 15, b: 1 });
       for (var i = 0; i < 12; i++) {
         var x = 30 + i * 26;
         s += box(x, 50, 20, 20, { fill: C.blueL, c: C.blue, w: 1.2, r: 3 }) + arrow(x + 10, 72, x + 10, 94, { c: C.blue, w: 1.2, head: 6 });
@@ -444,7 +462,7 @@ var FIGS = (function () {
       s += hdiv(214);
       s += mono(14, 236, '{=SUM((B2:B6="영업")*C2:C6)}', { size: 15, b: 1 }) + t(330, 236, '합계 380', { size: 14, c: C.sub });
       s += mono(14, 262, '{=SUM((B2:B6="영업")*1)}', { size: 15, b: 1 }) + t(330, 262, '개수 3', { size: 14, c: C.sub });
-      s += t(14, 290, '입력은 Ctrl + Shift + Enter → { } 로 감싸진다', { size: 14, b: 1, c: C.red, ans: true });
+      s += t(14, 290, '기존 배열 방식은 Ctrl + Shift + Enter → { }', { size: 14, b: 1, c: C.red, ans: true });
       return F.svg(480, 308, s);
     } },
 
@@ -488,7 +506,7 @@ var FIGS = (function () {
       return F.svg(480, 234, s);
     } },
 
-  subtotal: { cards: ['부분합 — 정렬이 먼저다'],
+  subtotal: { cards: ['부분합 — 정렬이 먼저다'], slide: true,
     cap: '부분합 — 그룹 기준(라인)으로 먼저 정렬하면, 그룹마다 요약 행이 한 번씩 끼워진다',
     draw: function () {
       var a = sheet(14, 44, { head: 1, cw: [58, 52], rows: [['라인', '생산'], ['2라인', '90'], ['1라인', '120'], ['2라인', '60'], ['1라인', '80']] });
@@ -528,7 +546,7 @@ var FIGS = (function () {
       return F.svg(480, 310, s);
     } },
 
-  goalseek: { cards: ['목표값 찾기 — 거꾸로 가는 계산'],
+  goalseek: { cards: ['목표값 찾기 — 거꾸로 가는 계산'], slide: true,
     cap: '목표값 찾기 — 결과(평균 78)를 정해 두고, 그렇게 되는 입력값을 거꾸로 찾는다',
     draw: function () {
       var a = sheet(14, 40, { cols: ['A', 'B'], cw: [72, 60], rows: [['1회', '70'], ['2회', '80'], ['3회', '60'], ['평균', '70']], fill: { '2,1': 'o', '3,1': 'b' } });

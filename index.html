@@ -160,6 +160,13 @@
   .choice.correct{box-shadow:0 3px 0 #58cc6a}
   .choice.wrong{box-shadow:0 3px 0 #ff8a9a}
 </style>
+<style>
+#practice .jump,#practice .feedback,#practice .cellfx code,#practice .feedback .ansline{box-sizing:border-box;max-width:100%;min-width:0;overflow-wrap:anywhere;white-space:normal}
+#practice .jump{width:min(100%,24rem)}
+#practice .feedback .ansline{display:block}
+#practice .fxbar input{min-width:0}
+#practice .btn:disabled{opacity:.6;cursor:default}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -169,7 +176,7 @@
       <div class="badge">컴퓨터활용능력 1급 실기</div>
       <h1>함수 연습소 · 스프레드시트</h1>
       <div style="color:var(--tx2);font-size:14px">실제 엑셀처럼 <b style="color:var(--tx)">함수를 직접 입력</b>하면, 진짜로 계산해서 채점해요.</div>
-      <div class="k27note" style="margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--tx2,#9aa4b2);background:var(--card2,rgba(127,127,127,.12));border:1px solid var(--line,rgba(127,127,127,.3));border-radius:10px;padding:8px 12px;text-align:left">📌 <b>2027 출제기준(2027-01-01~)</b> — Windows 11 + Office 2021. 실기 범위와 함수 목록은 바뀌지 않았어요. 이 연습소 그대로 준비하면 됩니다.</div>
+      <div class="k27note" style="margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--tx2,#9aa4b2);background:var(--card2,rgba(127,127,127,.12));border:1px solid var(--line,rgba(127,127,127,.3));border-radius:10px;padding:8px 12px;text-align:left">📌 <b>2027 출제기준(2027-01-01~)</b> — Windows 11 + Office 2021. 여기서는 스프레드시트를 연습합니다. 데이터베이스 실무는 액세스에서 따로 연습하세요.</div>
       <button type="button" class="learnbtn" onclick="LEARN.open()">📖 먼저 배우기 — 그림으로 보는 요점
         <span id="learnSub">수업 슬라이드의 요점을 그림과 함께 · 정답을 다 보여 줘요 · 문제는 그다음에</span></button>
       <h2>모드 선택</h2>
@@ -178,10 +185,10 @@
           <b>👩‍🏫 함께 풀기 (수업용)</b><span><b style="color:var(--goldtx)">순서 고정</b> · 1번부터 차례대로 · 앞뒤로 이동 · 번호로 바로 가기</span>
         </div>
         <div class="mcard" id="mcPractice" onclick="pickMode('practice')">
-          <b>📚 혼자 연습 (랜덤)</b><span>문제가 <b style="color:var(--pri2)">섞여서</b> 나와요 · 바로 채점 · 힌트·모범답안</span>
+          <b>📚 혼자 연습 (랜덤)</b><span>문제가 <b style="color:var(--pri2)">섞여서</b> 나와요 · 힌트 · 채점 후 모범답안</span>
         </div>
         <div class="mcard" id="mcMock" onclick="location.href='excel-files.html#mock'" style="grid-column:1/-1">
-          <b>📝 실전 모의고사 (엑셀)</b><span>진짜 시험처럼 <b style="color:var(--ok)">엑셀 파일 하나에 4작업</b> · 45분 · 70점 합격 · 내려받아 각자 풀기</span>
+          <b>📝 실전 모의고사 (엑셀)</b><span><b style="color:var(--ok)">엑셀 네 작업</b> · 45분 · 엑셀 70점 이상 목표</span>
         </div>
       </div>
 
@@ -207,7 +214,7 @@
         <div id="xlRowP"></div>
         <div class="note">
           <b>사용법</b> · 노란색 셀에 들어갈 <b>수식</b>을 아래 입력줄에 <kbd>=</kbd>로 시작해 입력하고 <kbd>Enter</kbd>.<br>
-          입력하는 동안 <b>노란 칸에 계산 결과가 실시간으로</b> 나타나요. 노란 칸이 여러 줄이면 <b>채우기 핸들(■)을 끌어내려</b> 사람마다 결과를 냅니다.<br>
+          입력하는 동안 <b>노란 칸에 계산 결과가 실시간으로</b> 나타나요. 노란 칸이 여러 줄이면 <b>채우기 핸들(■)을 끌어내려</b> 행별 결과를 확인하세요. 문제당 한 번 채점합니다. 완성한 수식은 다른 입력값에서도 확인합니다.<br>
           웹은 <b>한 문제씩</b> 바로 채점 · 여러 문제를 한꺼번에 풀 때는 <b>범위별 엑셀 파일</b>을 내려받아 각자 풉니다.
         </div>
       </div>
@@ -269,9 +276,9 @@
 
 <script src="engine.js"></script>
 <script src="refshift.js"></script>
-<script src="data/problems.js"></script>
-<script src="data/problems-plus.js"></script>
-<script src="data/fill.js"></script>
+<script src="data/problems.js?v=excel2"></script>
+<script src="data/problems-plus.js?v=excel2"></script>
+<script src="data/fill.js?v=excel2"></script>
 <script src="https://hongyul67-cpu.github.io/links/collector.js"
         data-tool="컴활1급 실기-스프레드시트"
         data-classes="1,2,3,4,5,6,7,8,9,10"
@@ -339,7 +346,7 @@
   }, 60);
 })();
 </script>
-<script src="app.js"></script>
+<script src="app.js?v=excel2"></script>
 <!-- 공용 기록 초기화 (교실 공용 PC용) -->
 <script src="https://hongyul67-cpu.github.io/links/reset.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/backbar.js"></script>
@@ -350,12 +357,12 @@
 <!-- 그림 — 공용 도우미(links/fig.js, 사본 두지 않음) + 이 도구의 그림 모음(figs.js).
      배우기 화면과 수업 슬라이드가 같은 그림을 쓴다. -->
 <script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
-<script src="figs.js"></script>
-<script src="lesson.js"></script>
+<script src="figs.js?v=excel2"></script>
+<script src="lesson.js?v=excel2"></script>
 <script>
 /* ── 📖 먼저 배우기 (보조03 · 2026-10-01) ──
    배우기 먼저, 테스트 나중. 카드 = 수업 슬라이드 원고(lesson.js)의 주제 — 요점(빈칸은 답을 보여 줌) + 그림(figs.js 의 cards).
-   여기서는 정답 이름표를 다 보여 준다. 슬라이드는 끝에 퀴즈가 나오므로 slide:'q' 그림은 이름표를 ? 로 가린다(slideFig). */
+   여기서는 정답 이름표를 다 보여 준다. 단원 끝 형성평가에 대비해 slide:'q' 그림은 이름표를 ? 로 가린다(slideFig). */
 var LEARN = (function () {
   var cur = null;
   function keys(t) {
@@ -403,18 +410,7 @@ function slideFig(s) {
 }
 </script>
 <style>
-/* 수업 슬라이드 정답 유출 막기(12-09) — 그림·캡션 글자에 그 장의 빈칸 답이 있으면 빈칸을 다 열 때까지 흐리게 가린다.
-   재료기호 · 전자회로 마스터와 같은 방식. 빈칸(.bp-bl)이 하나라도 닫혀 있으면 흐림 — 열리는 대로 CSS 가 알아서 걷는다. 크게 보기 창(#bp-zin)도 같다. */
-.gi-vw{position:relative}
-.gi-veil{transition:filter .35s,opacity .35s}
-span.gi-veil{display:inline-block}
-#bp-in:has(.bp-bl:not(.on)) .gi-veil,#bp-zin:has(.bp-bl:not(.on)) .gi-veil{filter:blur(9px) grayscale(.3);opacity:.75}
-.gi-vw::after{content:"🔒 빈칸을 다 열면 그림이 보여요";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#2b2f3a;border:2px solid #c9d3ea;border-radius:12px;padding:.35em .9em;font-size:clamp(12px,1.1vw,20px);font-weight:700;white-space:nowrap;pointer-events:none;display:none}
-#bp-in:has(.bp-bl:not(.on)) .gi-vw::after,#bp-zin:has(.bp-bl:not(.on)) .gi-vw::after{display:block}
-/* 발문·퀴즈 글이 빈칸 답을 말하면 퀴즈 통째로(문제·보기·해설) 흐림 — 보기 하나만 흐리면 그게 정답 힌트가 된다 */
-.gi-qlock{display:none;font-size:.78em;font-weight:700;background:#fff;color:#2b2f3a;border:2px solid #c9d3ea;border-radius:10px;padding:.05em .6em;margin-right:.45em;vertical-align:middle}
-#bp-in:has(.bp-bl:not(.on)) .gi-qlock,#bp-zin:has(.bp-bl:not(.on)) .gi-qlock{display:inline-block}
-.ps-root .gi-qlock{display:none!important}
+/* 그림과 발문은 첫 화면에서 확인한다. 단원 평가는 별도 덱에만 있다. */
 </style>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script>
@@ -427,30 +423,6 @@ span.gi-veil{display:inline-block}
       alert('수업자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return;
     }
     var ALL = window.LESSON, LF = window.LESSFIG || {}, units = [];
-    /* 수업 슬라이드 정답 유출 막기(12-09) — 그림·캡션·발문·퀴즈 글자에 그 장 빈칸({{답}})이 있으면 빈칸을 다 열 때까지 흐림. 띄어쓰기·기호는 빼고 견준다 */
-    var norm = function(x){ return String(x).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/[\s·,()\[\]~\-–—→\/:.「」]+/g,''); };
-    var leak = function(txt, pts){
-      var T = norm(txt), re = /\{\{([^}]+)\}\}/g, m, all = (pts||[]).join(' ');
-      while((m = re.exec(all))){ var A = norm(m[1]); if(A && T.indexOf(A) >= 0) return true; }
-      return false;
-    };
-    var QLOCK = function(w){ return '<span class="gi-qlock">🔒 빈칸을 다 열면 '+w+'가 보여요</span>'; };
-    var VW = function(x){ return '<span class="gi-veil">'+x+'</span>'; };
-    var FVEIL = function(h, s){ return (h && leak(h, s.pts)) ? '<div class="gi-vw"><div class="gi-veil">' + h + '</div></div>' : h; };
-    ALL = ALL.map(function(s0){
-      var s = {}; for(var k in s0) s[k] = s0[k];
-      var lk = function(t){ return t != null && t !== '' && leak(t, s.pts); };
-      if(lk(s.cap)) s.cap = VW(s.cap);
-      if(lk(s.ask)) s.ask = QLOCK('발문') + VW(s.ask);
-      if(s.ansq && (lk(s.ansq) || (s.anso||[]).some(lk) || lk(s.anse))){
-        s.ansq = QLOCK('퀴즈') + VW(s.ansq);
-        s.anso = (s.anso||[]).map(VW);
-        if(s.anse) s.anse = VW(s.anse);
-      } else if(!s.ansq && lk(s.anse)) s.anse = VW(s.anse);
-      if(s.svg) s.svg = FVEIL(s.svg, s);
-      return s;
-    });
-
     ALL.forEach(function(s){ if(units.indexOf(s.u)<0) units.push(s.u); });
     var menu = units.map(function(u){
       var list = ALL.filter(function(s){ return s.u===u; });
@@ -464,11 +436,11 @@ span.gi-veil{display:inline-block}
                 desc:'슬라이드 없이 판서만. 수식을 직접 써 가며 설명할 때.',
                 run:{ kind:'blank' } });
     BoardPro.open({
-      title:'📽️ 컴활 1급 실기 · 스프레드시트 · 수업 슬라이드',
+      title:'컴활 1급 실기 · 엑셀',
       sub:'그림을 보고 설명한 뒤 같이 복습하자와 이 장의 활동지를 엽니다. 단원 끝에 형성평가를 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
           '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
       menu: menu,
-      fig: function(s){ return FVEIL((function(){ var h = slideFig(s); if (h) return h; return (s.fig && LF[s.fig]) ? LF[s.fig]() : ''; })(), s); }
+      fig: function(s){ return s.svg || slideFig(s) || (s.fig && LF[s.fig] ? LF[s.fig]() : ''); }
     });
   };
 })();
@@ -505,6 +477,6 @@ window.addEventListener('load',function(){
  document.getElementById('openBoard')?.click();
  }
 })
-</script><script src="slide-materials.js" data-course="excel"></script>
+</script><script src="slide-materials.js?v=excel2" data-course="excel"></script>
 </body>
 </html>

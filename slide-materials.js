@@ -25,7 +25,9 @@
   deck.forEach((s,j) => {
     const i=j+1;
     s.materialId='cs1-'+kind+'-'+i;
-    if (!s.fig && !s.svg && !s.pic && extras[kind]?.[i]) s.svg=chart(extras[kind][i]);
+    const diagram = typeof slideFig==="function" ? slideFig(s) : "";
+    if (diagram) s.svg=diagram;
+    else if (!s.fig && !s.svg && !s.pic && extras[kind]?.[i]) s.svg=chart(extras[kind][i]);
     const t=s.t;
     let unit=kind==='access'||/데이터베이스|액세스|3과목/.test(s.u)?2:kind==='excel'||/스프레드시트|2과목/.test(s.u)?1:0;
     if(kind==='concept' && [48,49,50].includes(i)) unit=i===50?2:1;
@@ -46,7 +48,7 @@
     add(names[g]+' 원본 엑셀',dir+'files/'+files[g]);
     if(unit===1) {
       const k=practical.find(([re])=>re.test(t));
-      if(k)add('함수 예제 파일',home+'comhwal-excel/files/fx/g1-fx-'+k[1]+'.xlsx');
+      if(k)add('함수 예제 파일',home+'comhwal-excel/files/fx/g1-fx-'+k[1]+'_v2.xlsx');
       add('단원별 예제 파일 고르기',home+'comhwal-excel/excel-files.html');
     }
     if(g===2)add('직접 작성할 질의 시작 파일',dir+'files/'+w+'-start.txt');
